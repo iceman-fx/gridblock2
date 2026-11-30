@@ -20,7 +20,8 @@ $rowsOf = static function (string $key) use ($values): array {
 
 $layout = GbHeroKit::pick($val('layout'), array_keys(GbHeroKit::LAYOUTS), 'nebeneinander');
 $ratio = GbHeroKit::pick($val('ratio'), array_keys(GbHeroKit::RATIOS), '16-9');
-$overlay = GbHeroKit::pick($val('overlay'), array_keys(GbHeroKit::OVERLAYS), 'mittel');
+[$overlay, $overlayStrength] = GbHeroKit::overlayState($val('overlay'), $val('overlay_strength'));
+$gridWidth = ($layout === 'vollflaechig') ? GbHeroKit::pick($val('grid_width'), GbHeroKit::gridWidths(), '') : '';
 $side = GbHeroKit::pick($val('media_side'), ['links', 'rechts'], 'rechts');
 $stack = GbHeroKit::pick($val('media_stack'), ['ueber', 'unter'], 'unter');
 $cardPos = GbHeroKit::pick($val('card_pos'), ['aussen', 'innen'], 'aussen');
@@ -120,7 +121,7 @@ if ($layout === 'karten') {
 
 $rootClass = 'gb-el-hero gb-el-hero-layout-'.$layout.' gb-el-hero-ratio-'.$ratio.' gb-el-hero-align-'.$align.' gb-el-hero-pos-'.$blockPos.(($layout === 'vollflaechig' && $blockVPos !== 'mitte') ? ' gb-el-hero-vpos-'.$blockVPos : '');
 $inset = GbHeroKit::pick($val('inset'), array_keys(GbHeroKit::INSETS), 'standard');
-if (($layout === 'vollflaechig' || $layout === 'geteilt') && $inset !== 'standard') {
+if ($layout === 'geteilt' && $inset !== 'standard') {
 	$rootClass .= ' gb-el-hero-inset-'.$inset;
 }
 if ($layout === 'nebeneinander' || $layout === 'karten' || $layout === 'geteilt') {
@@ -137,7 +138,10 @@ if ($layout === 'zentriert') {
 	$rootClass .= ' gb-el-hero-stack-'.$stack;
 }
 if ($layout === 'vollflaechig') {
-	$rootClass .= ' gb-el-hero-overlay-'.$overlay;
+	$rootClass .= ' gb-el-hero-overlay-'.$overlay.' gb-el-hero-overlay-s-'.$overlayStrength;
+}
+if ($gridWidth !== '') {
+	$rootClass .= ' gb-el-hero-grid';
 }
 $rounded = array_key_exists('round_set', $values) ? !empty($values['round']) : empty($values['noround']);
 if (!$rounded) {
@@ -165,6 +169,9 @@ if ($focus !== 'mitte') {
 $maxWidth = GbHeroKit::pick($val('maxwidth'), array_map('strval', array_keys(GbHeroKit::MAX_WIDTHS)), '');
 if ($maxWidth !== '') {
 	$rootStyle .= '--gb-hero-max:'.(int) $maxWidth.'px;';
+}
+if ($gridWidth !== '') {
+	$rootStyle .= '--gb-hero-grid:'.(int) $gridWidth.'px;';
 }
 if ($layout === 'vollflaechig' && $overlay !== 'keine' && $color('overlay_color') !== '') {
 	$rootStyle .= '--gb-hero-overlay:'.rex_escape($color('overlay_color')).';';

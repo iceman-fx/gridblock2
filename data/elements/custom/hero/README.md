@@ -61,7 +61,7 @@ Die Reihenfolge der Felder entspricht der Ausgabe (Dachzeile, Überschrift, Text
 | Text fett | Haken, setzt den Text (`p.gb-el-hero-lead`) fett (Klasse `gb-el-hero-bold`) |
 | Farbe der Pluspunkte | optional; leer = Farbe des Textes (wie bisher). Häkchen, Icons und Trenner behalten die Hervorhebungsfarbe |
 | Pluspunkte fett | Haken, setzt die Pluspunkte fett (Klasse `gb-el-hero-bold`) |
-| Maximale Breite des Textblocks | optional, Zahl (1 bis 9999) mit Einheit px oder % (bei % höchstens 100). Leer = keine Begrenzung. Wirkt als `max-width` auf `.gb-el-hero-text`; ungültige Eingaben werden ignoriert. Unabhängig von der "Maximalen Breite" des ganzen Heros |
+| Maximale Breite des Textblocks | optional, Zahl (1 bis 9999) mit Einheit px oder % (bei % höchstens 100). Leer = keine Begrenzung. Wirkt als `max-width` auf `.gb-el-hero-text`; bei "Geteilt" gilt der Wert für den Text selbst, der Abstand zum Rand kommt außen dazu. Ungültige Eingaben werden ignoriert. Unabhängig von der "Maximalen Breite" des ganzen Heros |
 | Große Überschrift | Häkchen, größere Schrift. Bei H1 bis H3 wächst die Schrift um den Faktor `--gb-hero-title-scale` (Standard 1,6) auf Basis der jeweiligen Überschrift deines Projekts (der Text steckt dafür in einem eigenen Inline-Element `<gb-hero-scale>`, damit keine Projekt-Regeln für `span` greifen), bei "Normal" gilt ein fester großer Wert aus der `style.css` |
 | Text | Freitext, Zeilenumbrüche bleiben erhalten |
 | Buttons | Repeater, höchstens 3 (weitere lassen sich im Editor nicht anlegen). Felder wie beim CTA-Element: Titel, Stil (Gefüllt, Umrandet, Textlink), Link, Linkbeschreibung (Screenreader), neuer Tab, Icon, Farbe (Projektfarbe oder "Individuell", siehe unten), Hover-Farben |
@@ -77,7 +77,8 @@ Die Reihenfolge der Felder entspricht der Ausgabe (Dachzeile, Überschrift, Text
 | Icon der Pluspunkte | optional, ein Icon für alle Pluspunkte (Icon-Auswahl wie bei den Buttons). Leer = Häkchen. Nur bei "Mit Häkchen oder Icon" |
 | Position des Textblocks | neun Positionen: Oben, Mitte oder Unten jeweils links, mitte oder rechts (ein Auswahlfeld). Die vertikale Position (oben, unten) wirkt nur bei "Vollflächig", bei "Zentriert" zählt nur die horizontale. Ältere Werte (links, Mitte, rechts) bleiben gültig und entsprechen "Mitte links", "Mitte" und "Mitte rechts" |
 | Textausrichtung | links, Mitte oder rechts (nur "Zentriert" und "Vollflächig") |
-| Horizontaler Abstand des Textes zum Rand | nur "Vollflächig" und "Geteilt": Standard, Groß oder Sehr groß. Der Abstand ist in Prozent der Breite angegeben und passt sich der Browserbreite an (mit Mindest- und Höchstwert) |
+| Rasterbreite | nur "Vollflächig": - keine Begrenzung - (Standard) oder 200 bis 2000 Pixel in Schritten von 100. Setzt eine mittige Spalte dieser Breite, in der der Textblock steht ("Position des Textblocks" wirkt innerhalb der Spalte). Passend zur Inhaltsbreite der Seite steht der Text damit bündig zum übrigen Inhalt. Der Standardabstand zum Rand bleibt als Mindestabstand, bis 640 px Breite hat die Auswahl keine Wirkung. Für einen Text ganz am Rand "- keine Begrenzung -" wählen |
+| Horizontaler Abstand des Textes zum Rand | nur "Geteilt": Standard, Groß oder Sehr groß. Der Abstand passt sich der Breite an (mit Mindest- und Höchstwert) |
 
 
 ### Farben der Buttons
@@ -103,7 +104,8 @@ Solange weder Bild noch Video gewählt ist, zeigt der Editor (Builder-Vorschau u
 | Schatten am Bild | Häkchen, Schatten unter Bild und Video (Standard: aus, nicht bei "Vollflächig") |
 | Bildformat | 1:1, 16:9 (Standard), 21:9, 3:1, 4:3, 3:2, 8:5, 5:8, 2:3, 3:4, 4:5. Gilt für alle Darstellungen. Bei "Vollflächig" ist es die Mindesthöhe der Fläche, bei viel Text wächst sie nach unten. Bei "Geteilt" gilt es für die Bildspalte (Breite der Spalte : Höhe), nicht für die ganze Fläche; wird der Text höher, wächst die Fläche |
 | Position des Bildes | links oder rechts vom Text (nebeneinander, Infokarten) bzw. über oder unter dem Text (zentriert) |
-| Abdunklung | nur "Vollflächig": Keine, Leicht, Mittel, Stark, Verlauf von unten, Verlauf von links unten (stark in der linken unteren Ecke, läuft bei etwa 70 % der Breite aus), Verlauf von rechts unten (spiegelverkehrt, gleiche Werte) |
+| Abdunklung | nur "Vollflächig": - keine -, Vollflächig (Standard), Verlauf von unten, links, rechts, links unten oder rechts unten |
+| Stärke | nur "Vollflächig", entfällt bei "- keine -": Leicht, Mittel (Standard) oder Stark. Vollflächig: Deckkraft 25, 45 oder 65 %. Verläufe: Leicht läuft ohne Vollfarben-Anteil bis 70 % aus, Mittel hält die volle Farbe bis 15 % und läuft bis 65 % aus, Stark bis 35 % und 75 % (Mittel und Stark mit weichem Übergang; bei "von unten" bezogen auf die Höhe). Ältere Werte werden übernommen: die Flächenwerte als "Vollflächig" mit gleicher Stärke, Verläufe als "Leicht" |
 | Farbe der Abdunklung | nur "Vollflächig", optional, sonst Schwarz. Gilt für alle Abdunklungen und Verläufe (Farbwahl mit Deckkraft über die Stufen). Bei heller Farbe den Kontrast des weißen Textes prüfen |
 | Infokarten | nur "Infokarten": Repeater, höchstens 3 (weitere lassen sich im Editor nicht anlegen). Pro Karte ein optionales Bild und ein Text, keine Titel. Im Text wird `*Wort*` fett dargestellt |
 | Kartenhintergrund, Kartentext | Farben der Karten (Hintergrund auch mit Transparenz) |
@@ -167,7 +169,8 @@ Anpassbar über CSS-Variablen am Element `.gb-el-hero`:
 | `--gb-hero-max` | keine | maximale Breite (wird vom Feld gesetzt) |
 | `--gb-hero-gap` | `60px` | Abstand zwischen Text und Bild, wenn sie untereinander stehen (Zentriert, Handy) |
 | `--gb-hero-gap-wide` | `80px` | Abstand zwischen Text und Bild bei "Nebeneinander" und "Infokarten" (nebeneinander stehend) |
-| `--gb-hero-inset` | `clamp(16px, 5%, 64px)` | Seitlicher Abstand des Textes bei "Vollflächig" ("Groß" und "Sehr groß" setzen ihn auf `clamp(24px, 10%, 140px)` bzw. `clamp(32px, 15%, 220px)`) |
+| `--gb-hero-inset` | `clamp(16px, 5%, 64px)` | Seitlicher (Mindest-)Abstand des Textes bei "Vollflächig" |
+| `--gb-hero-grid` | - | Rasterbreite bei "Vollflächig", wird nur bei gewählter Rasterbreite gesetzt |
 | `--gb-hero-text-max` | `74rem` | Maximale Breite des Textblocks bei "Vollflächig". Bei "Zentriert" ist der Textblock bis 96 rem breit (fast die ganze Breite des Heros) |
 | `--gb-hero-overlay` | `#000` | Farbe der Abdunklung bei "Vollflächig" |
 | `--gb-hero-radius` | `12px` | Rundung von Bild und Video |

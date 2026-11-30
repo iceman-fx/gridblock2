@@ -25,8 +25,9 @@ $blockPos = GbHeroKit::pick($val('blockpos'), array_keys(GbHeroKit::BLOCK_POSITI
 $ratio = GbHeroKit::pick($val('ratio'), array_keys(GbHeroKit::RATIOS), '16-9');
 $side = GbHeroKit::pick($val('media_side'), ['links', 'rechts'], 'rechts');
 $stack = GbHeroKit::pick($val('media_stack'), ['ueber', 'unter'], 'unter');
-$overlay = GbHeroKit::pick($val('overlay'), array_keys(GbHeroKit::OVERLAYS), 'mittel');
+[$overlay, $overlayStrength] = GbHeroKit::overlayState($val('overlay'), $val('overlay_strength'));
 $inset = GbHeroKit::pick($val('inset'), array_keys(GbHeroKit::INSETS), 'standard');
+$gridWidth = GbHeroKit::pick($val('grid_width'), GbHeroKit::gridWidths(), '');
 $focus = GbHeroKit::pick($val('focus'), array_keys(GbHeroKit::FOCUS), 'mitte');
 $cardPos = GbHeroKit::pick($val('card_pos'), ['aussen', 'innen'], 'aussen');
 $cardV = GbHeroKit::pick($val('card_valign'), ['oben', 'mitte', 'unten'], 'mitte');
@@ -71,6 +72,7 @@ foreach (array_keys(GbHeroKit::LAYOUTS) as $key) {
 	$css .= '.gbh-root:has(select[name="layout"] option[value="'.$key.'"]:checked) [data-gbh~="'.$key.'"]{display:block!important}';
 }
 $css .= '.gbh-root:has(select[name="bullet_style"] option[value="text"]:checked) [data-gbh-bs]{display:none!important}';
+$css .= '.gbh-root:has(select[name="overlay"] option[value="keine"]:checked) [data-gbh-ovs]{display:none!important}';
 ?>
 <style>
 <?php echo $css; ?>
@@ -317,7 +319,17 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 				</div>
 			</div>
 		</div>
-		<div class="rex-form-group form-group" data-gbh="vollflaechig geteilt">
+		<div class="rex-form-group form-group" data-gbh="vollflaechig">
+			<label for="<?php echo $uid; ?>_grid_width">Rasterbreite</label>
+			<select name="grid_width" id="<?php echo $uid; ?>_grid_width" class="form-control" aria-describedby="<?php echo $uid; ?>_grid_width_help">
+				<option value="">- keine Begrenzung -</option>
+				<?php foreach (GbHeroKit::gridWidths() as $width): ?>
+				<option value="<?php echo $width; ?>"<?php echo $sel($gridWidth, $width); ?>><?php echo $width; ?> Pixel</option>
+				<?php endforeach; ?>
+			</select>
+			<p class="help-block small" id="<?php echo $uid; ?>_grid_width_help">Mittige Spalte, in der der Textblock steht, passend zur Inhaltsbreite der Seite.</p>
+		</div>
+		<div class="rex-form-group form-group" data-gbh="geteilt">
 			<label for="<?php echo $uid; ?>_inset">Horizontaler Abstand des Textes zum Rand</label>
 				<select name="inset" id="<?php echo $uid; ?>_inset" class="form-control">
 					<?php foreach (GbHeroKit::INSETS as $key => $label): ?>
@@ -397,13 +409,23 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 						<option value="unter"<?php echo $sel($stack, 'unter'); ?>>Unter dem Text</option>
 					</select>
 				</div>
-				<div class="rex-form-group form-group" data-gbh="vollflaechig">
-					<label for="<?php echo $uid; ?>_overlay">Abdunklung</label>
-					<select name="overlay" id="<?php echo $uid; ?>_overlay" class="form-control">
-						<?php foreach (GbHeroKit::OVERLAYS as $key => $label): ?>
-						<option value="<?php echo $key; ?>"<?php echo $sel($overlay, $key); ?>><?php echo rex_escape($label); ?></option>
-						<?php endforeach; ?>
-					</select>
+				<div class="gbh-pair">
+					<div class="rex-form-group form-group" data-gbh="vollflaechig">
+						<label for="<?php echo $uid; ?>_overlay">Abdunklung</label>
+						<select name="overlay" id="<?php echo $uid; ?>_overlay" class="form-control">
+							<?php foreach (GbHeroKit::OVERLAYS as $key => $label): ?>
+							<option value="<?php echo $key; ?>"<?php echo $sel($overlay, $key); ?>><?php echo rex_escape($label); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</div>
+					<div class="rex-form-group form-group" data-gbh="vollflaechig" data-gbh-ovs>
+						<label for="<?php echo $uid; ?>_overlay_strength">Stärke</label>
+						<select name="overlay_strength" id="<?php echo $uid; ?>_overlay_strength" class="form-control">
+							<?php foreach (GbHeroKit::OVERLAY_STRENGTHS as $key => $label): ?>
+							<option value="<?php echo $key; ?>"<?php echo $sel($overlayStrength, $key); ?>><?php echo rex_escape($label); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</div>
 				</div>
 				<div class="rex-form-group form-group" data-gbh="vollflaechig">
 					<label for="<?php echo $uid; ?>_overlay_color">Farbe der Abdunklung <small class="text-muted">(optional)</small></label>

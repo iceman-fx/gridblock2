@@ -39,16 +39,37 @@ if (!class_exists('GbHeroKit')) {
 		];
 
 		public const OVERLAYS = [
-			'keine' => 'Keine',
-			'leicht' => 'Leicht',
-			'mittel' => 'Mittel',
-			'stark' => 'Stark',
+			'keine' => '- keine -',
+			'flaeche' => 'Vollflächig',
 			'verlauf' => 'Verlauf von unten',
 			'verlauf-links' => 'Verlauf von links',
 			'verlauf-rechts' => 'Verlauf von rechts',
 			'verlauf-ecke' => 'Verlauf von links unten',
 			'verlauf-ecke-rechts' => 'Verlauf von rechts unten',
 		];
+
+		public const OVERLAY_STRENGTHS = [
+			'leicht' => 'Leicht',
+			'mittel' => 'Mittel',
+			'stark' => 'Stark',
+		];
+
+		public static function overlayState(string $overlay, string $strength): array
+		{
+			if (isset(self::OVERLAY_STRENGTHS[$overlay])) {
+				return ['flaeche', $overlay];
+			}
+
+			$type = isset(self::OVERLAYS[$overlay]) ? $overlay : 'flaeche';
+			$default = str_starts_with($type, 'verlauf') ? 'leicht' : 'mittel';
+
+			return [$type, isset(self::OVERLAY_STRENGTHS[$strength]) ? $strength : $default];
+		}
+
+		public static function gridWidths(): array
+		{
+			return array_map('strval', range(200, 2000, 100));
+		}
 
 		//Maximale Breite des Heros (Pixel => Bezeichnung); ohne Auswahl keine Begrenzung.
 		public const MAX_WIDTHS = [

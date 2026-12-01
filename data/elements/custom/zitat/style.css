@@ -125,7 +125,6 @@
 }
 
 .gb-el-zitate-layout-slider .gb-el-zitate-list {
-	--zt-track: rgba(83, 145, 204, 0.15);
 	--zt-thumb: #5391cc;
 	display: flex;
 	gap: var(--gb-zitat-gap);
@@ -147,12 +146,12 @@
 .gb-el-zitate-layout-slider .gb-el-zitate-list:focus-visible { outline: 2px solid var(--zt-thumb); outline-offset: 2px; }
 
 @supports selector(::-webkit-scrollbar) {
-	.gb-el-zitate-layout-slider .gb-el-zitate-list::-webkit-scrollbar { height: 10px; }
-	.gb-el-zitate-layout-slider .gb-el-zitate-list::-webkit-scrollbar-track { background: var(--zt-track); border-radius: 5px; }
-	.gb-el-zitate-layout-slider .gb-el-zitate-list::-webkit-scrollbar-thumb { background: var(--zt-thumb); border-radius: 5px; }
+	.gb-el-zitate-layout-slider .gb-el-zitate-list::-webkit-scrollbar { height: 6px; }
+	.gb-el-zitate-layout-slider .gb-el-zitate-list::-webkit-scrollbar-track { background: transparent; }
+	.gb-el-zitate-layout-slider .gb-el-zitate-list::-webkit-scrollbar-thumb { background: #8b8b8b; border-radius: 3px; }
 }
 @supports not selector(::-webkit-scrollbar) {
-	.gb-el-zitate-layout-slider .gb-el-zitate-list { scrollbar-width: thin; scrollbar-color: var(--zt-thumb) var(--zt-track); }
+	.gb-el-zitate-layout-slider .gb-el-zitate-list { scrollbar-width: thin; }
 }
 
 .gb-el-zitate-nobg .gb-el-zitat { background: none; }
@@ -167,7 +166,7 @@
 	--zt-cap-bg: rgba(95, 163, 222, 0.28);
 	--zt-border: rgba(95, 163, 222, 0.45);
 }
-.gb2-be-dark .gb-el-zitate-layout-slider .gb-el-zitate-list { --zt-track: rgba(143, 193, 238, 0.18); --zt-thumb: #8fc1ee; }
+.gb2-be-dark .gb-el-zitate-layout-slider .gb-el-zitate-list { --zt-thumb: #8fc1ee; }
 
 @media (prefers-color-scheme: dark) {
 	.gb-el-zitat:not(.gb2-be-light .gb-el-zitat) {
@@ -179,5 +178,5 @@
 		--zt-cap-bg: rgba(95, 163, 222, 0.28);
 		--zt-border: rgba(95, 163, 222, 0.45);
 	}
-	.gb-el-zitate-layout-slider .gb-el-zitate-list:not(.gb2-be-light .gb-el-zitate-list) { --zt-track: rgba(143, 193, 238, 0.18); --zt-thumb: #8fc1ee; }
+	.gb-el-zitate-layout-slider .gb-el-zitate-list:not(.gb2-be-light .gb-el-zitate-list) { --zt-thumb: #8fc1ee; }
 }

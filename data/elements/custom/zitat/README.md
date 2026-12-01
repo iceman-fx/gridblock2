@@ -90,5 +90,5 @@ Anpassbar über CSS-Variablen am Element `.gb-el-zitate`:
 An `.gb-el-zitat` (Farben): `--zt-border` (Rahmen, Standard wie Autorenblock), `--zt-bg`, `--zt-text`, `--zt-mark`, `--zt-mark-opacity`, `--zt-cap-text`, `--zt-cap-bg`.
 
 Das Raster nutzt CSS-Spalten (`column-count`). Die Zitate laufen deshalb spaltenweise von oben nach unten, die
-Reihenfolge ist also nicht zeilenweise. Der Streifen nutzt `scroll-snap` und eine eingefärbte Scrollleiste
-(Farben über `--zt-thumb` und `--zt-track` an `.gb-el-zitate-list`).
+Reihenfolge ist also nicht zeilenweise. Der Streifen nutzt `scroll-snap` und eine schmale Scrollleiste
+in neutralem Grau.

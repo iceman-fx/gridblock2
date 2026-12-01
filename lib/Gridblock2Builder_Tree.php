@@ -1707,6 +1707,10 @@ class Gridblock2Builder_Tree
 	}
 
 	public static function lazyPickers(string $html): string
+	{	return self::lazyFields(self::lazySelects($html));
+	}
+
+	private static function lazySelects(string $html): string
 	{	if ($html === '' || strpos($html, 'selectpicker') === false) {
 			return $html;
 		}
@@ -1724,6 +1728,64 @@ class Gridblock2Builder_Tree
 		}, $html);
 
 		return is_string($result) ? $result : $html;
+	}
+
+	private static function lazyFields(string $html): string
+	{	if (stripos($html, 'data-colorpicker') === false && stripos($html, 'data-multidevice-input') === false) {
+			return $html;
+		}
+
+		$parts = preg_split('~(<template\b[^>]*>|</template\s*>|<script\b[^>]*>(?:[^<]++|<(?!/script))*+</script\s*>|<textarea\b[^>]*>(?:[^<]++|<(?!/textarea))*+</textarea\s*>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+		if ($parts === false) {
+			return $html;
+		}
+
+		$depth = 0;
+		foreach ($parts as $index => $part) {
+			if (stripos($part, '<template') === 0) {
+				++$depth;
+			} elseif (stripos($part, '</template') === 0) {
+				$depth = max(0, $depth - 1);
+			} elseif ($depth === 0 && stripos($part, '<script') !== 0 && stripos($part, '<textarea') !== 0) {
+				$replaced = preg_replace_callback('~<input\b(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+>~i', static fn (array $tag): string => self::lazyFieldTag($tag[0]), $part);
+				$parts[$index] = is_string($replaced) ? $replaced : $part;
+			}
+		}
+
+		return implode('', $parts);
+	}
+
+	private static function lazyFieldTag(string $tag): string
+	{	if (!preg_match_all('~\s([^\s"\'>/=]++)(?:\s*+=\s*+("[^"]*+"|\'[^\']*+\'|[^\s"\'>]++))?~', $tag, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+			return $tag;
+		}
+
+		$attributes = [];
+		foreach ($found as $match) {
+			$attributes[strtolower($match[1][0])] ??= $match;
+		}
+
+		$edits = [];
+		if (isset($attributes['data-colorpicker'])) {
+			$edits[$attributes['data-colorpicker'][1][1]] = [strlen('data-colorpicker'), 'data-gb-lazy-colorpicker'];
+		}
+		if (isset($attributes['data-multidevice-input']) && !isset($attributes['data-value']) && !isset($attributes['required']) && !isset($attributes['pattern'])) {
+			$edits[$attributes['data-multidevice-input'][1][1]] = [strlen('data-multidevice-input'), 'data-gb-lazy-mdi'];
+
+			$type = isset($attributes['type']) ? strtolower(trim($attributes['type'][2][0] ?? '', '"\'')) : '';
+			if ($type === 'number' || $type === 'range') {
+				$start = $attributes['type'][1][1];
+				$end = $attributes['type'][0][1] + strlen($attributes['type'][0][0]);
+				$edits[$start] = [$end - $start, 'type="text"'.(isset($attributes['data-type']) ? '' : ' data-type="'.$type.'"')];
+			}
+		}
+
+		krsort($edits);
+		foreach ($edits as $offset => [$length, $replacement]) {
+			$tag = substr_replace($tag, $replacement, $offset, $length);
+		}
+
+		return $tag;
 	}
 
 	public static function renderBlockSettingsForm(string $nodeUid, array $currentValues, array $context): string

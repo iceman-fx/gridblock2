@@ -408,13 +408,13 @@ ul.gb-el-hero-bullets-icon > li::before, ul.gb-el-hero-bullets-text > li::before
 	overflow: hidden;
 	--gb-hero-split-text: 6fr;
 	--gb-hero-split-media: 4fr;
-	--gb-hero-inset: clamp(24px, 6cqw, 96px);
+	--gb-hero-inset: clamp(24px, calc(9cqw - 48px), 96px);
 	--gb-hero-slant: clamp(28px, 6cqw, 110px);
 	--gb-hero-stripe: clamp(8px, 1.2cqw, 16px);
 	--gb-hero-gapin: 32px;
 }
-.gb-el-hero-layout-geteilt.gb-el-hero-inset-gross { --gb-hero-inset: clamp(32px, 10cqw, 160px); }
-.gb-el-hero-layout-geteilt.gb-el-hero-inset-sehr-gross { --gb-hero-inset: clamp(40px, 14cqw, 220px); }
+.gb-el-hero-layout-geteilt.gb-el-hero-inset-gross { --gb-hero-inset: clamp(32px, calc(16cqw - 96px), 160px); }
+.gb-el-hero-layout-geteilt.gb-el-hero-inset-sehr-gross { --gb-hero-inset: clamp(40px, calc(22.5cqw - 140px), 220px); }
 .gb-el-hero-layout-geteilt.gb-el-hero-split-70-30 { --gb-hero-split-text: 7fr; --gb-hero-split-media: 3fr; }
 .gb-el-hero-layout-geteilt.gb-el-hero-split-50-50 { --gb-hero-split-text: 5fr; --gb-hero-split-media: 5fr; }
 .gb-el-hero-layout-geteilt.gb-el-hero-split-40-60 { --gb-hero-split-text: 4fr; --gb-hero-split-media: 6fr; }

@@ -78,7 +78,7 @@ Die Reihenfolge der Felder entspricht der Ausgabe (Dachzeile, Überschrift, Text
 | Position des Textblocks | neun Positionen: Oben, Mitte oder Unten jeweils links, mitte oder rechts (ein Auswahlfeld). Die vertikale Position (oben, unten) wirkt nur bei "Vollflächig", bei "Zentriert" zählt nur die horizontale. Ältere Werte (links, Mitte, rechts) bleiben gültig und entsprechen "Mitte links", "Mitte" und "Mitte rechts" |
 | Textausrichtung | links, Mitte oder rechts (nur "Zentriert" und "Vollflächig") |
 | Rasterbreite | nur "Vollflächig": - keine Begrenzung - (Standard) oder 200 bis 2000 Pixel in Schritten von 100. Setzt eine mittige Spalte dieser Breite, in der der Textblock steht ("Position des Textblocks" wirkt innerhalb der Spalte). Passend zur Inhaltsbreite der Seite steht der Text damit bündig zum übrigen Inhalt. Der Standardabstand zum Rand bleibt als Mindestabstand, bis 640 px Breite hat die Auswahl keine Wirkung. Für einen Text ganz am Rand "- keine Begrenzung -" wählen |
-| Horizontaler Abstand des Textes zum Rand | nur "Geteilt": Standard, Groß oder Sehr groß. Der Abstand passt sich der Breite an (mit Mindest- und Höchstwert) |
+| Horizontaler Abstand des Textes zum Rand | nur "Geteilt": Standard, Groß oder Sehr groß. Der Abstand passt sich der Breite an: ab 1600 px Hero-Breite gilt der Höchstwert (96, 160 oder 220 px), darunter nimmt er schnell bis zum Mindestwert ab (24, 32 oder 40 px) |
 
 
 ### Farben der Buttons

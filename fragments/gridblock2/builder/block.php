@@ -153,13 +153,13 @@ $labelTruncated = (mb_strlen($label) > 30) ? mb_substr($label, 0, 30).'…' : $l
 		<button type="button" class="btn btn-primary gb-builder-block-savebtn"><i class="rex-icon fa-check" aria-hidden="true"></i> <?php echo rex_i18n::msg('a2034_builder_save_element'); ?></button>
 	</div>
 	<?php if ($settingsFormHtml !== ''): ?>
-	<div class="gb-builder-block-settingsform" style="display:none;"><?php echo Gridblock2Builder_Tree::lazyPickers($settingsFormHtml); ?></div>
+	<div class="gb-builder-block-settingsform" style="display:none;"><?php echo Gridblock2Builder_Tree::parkSettings($settingsFormHtml); ?></div>
 	<?php endif; ?>
 	<?php if ($settingsKeepHtml !== ''): ?>
 	<div class="gb-builder-block-settingskeep" style="display:none;"><?php echo $settingsKeepHtml; ?></div>
 	<?php endif; ?>
 	<?php else: ?>
-	<div class="gb-builder-block-settingsform" style="display:none;"><?php echo Gridblock2Builder_Tree::lazyPickers($formHtml); ?></div>
+	<div class="gb-builder-block-settingsform" style="display:none;"><?php echo Gridblock2Builder_Tree::parkSettings($formHtml); ?></div>
 	<?php if ($type === 'section'): ?>
 	<div class="gb-builder-block-container-body">
 		<?php echo $childrenHtml; ?>

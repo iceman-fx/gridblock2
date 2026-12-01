@@ -1710,6 +1710,10 @@ class Gridblock2Builder_Tree
 	{	return self::lazyFields(self::lazySelects($html));
 	}
 
+	public static function parkSettings(string $html): string
+	{	return (trim($html) === '') ? $html : '<template data-gb-parked>'.self::lazyPickers($html).'</template>';
+	}
+
 	private static function lazySelects(string $html): string
 	{	if ($html === '' || strpos($html, 'selectpicker') === false) {
 			return $html;

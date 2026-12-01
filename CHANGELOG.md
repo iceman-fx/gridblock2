@@ -3,6 +3,16 @@ Gridblock²
 
 Changelog
 ---------
+<b>Version 1.0.7</b>
+- Builder deutlich schneller: Einstellungsformulare werden erst beim Öffnen in die Seite eingesetzt, Vorschauen erst geladen, wenn sie in den sichtbaren Bereich kommen, Geräte-Felder und Farbwähler in geschlossenen Formularen starten erst beim Öffnen.
+- Builder: Nach "Block übernehmen" bleibt die Ansicht an der bisherigen Scrollposition (normal und im Vollbild).
+- Builder: CKEditor-Auswahlfelder bleiben nach dem Schließen eines Editors nutzbar; die Element-Toolbar passt auch in schmale Spalten; die Vorschau berücksichtigt Geräte-Felder und volle Breite.
+- Multidevice-Feld: Das Feld bleibt sichtbar (z-index nie unter 1).
+- Hero: Abdunklung mit Typ und Stärke, Rasterbreite bei "Vollflächig", Textblockbreite bei "Geteilt" ohne Randabstand; der Randabstand nimmt bei "Geteilt" unter 1600 px schneller ab; das Bild ist mobil auch in Safari (iPhone) sichtbar.
+- Zitat "Streifen": schmale Scrollleiste in neutralem Grau.
+- Hinweis für eigene Skripte: Felder der Einstellungsformulare stehen bis zum ersten Öffnen in einem <code>&lt;template data-gb-parked&gt;</code> und sind beim Laden der Seite nicht per DOM-Abfrage erreichbar; Inline-Skripte darin laufen erst beim ersten Öffnen.
+- Hinweis für bestehende Installationen: Die Änderungen an den Custom-Elementen (Hero, Zitat) wirken nur bei Neuinstallationen. Der Ordner <code>redaxo/data/addons/gridblock2/elements/</code> wird bei einem Update nicht überschrieben; dort die Dateien bei Bedarf aus <code>data/elements/</code> des Addons übernehmen.
+
 <b>Version 1.0.6</b>
 - Projektfarben-Auswahl zentral: Neue Funktionen <code>Gridblock2Palette::field()</code> (Farbfeld mit Palette), <code>select()</code> (Auswahl für Button-Farben), <code>resolve()</code> und <code>assets()</code>. Hero, CTA, Karten und die Contentsettings nutzen sie statt eigener Kopien, eigene Module können das Feld ebenfalls ausgeben (siehe Hilfe, "Palettenfeld in eigenen Modulen").
 - Das JavaScript und CSS der Palette-Auswahl ist ausgelagert (<code>gb-palette.js</code>, <code>gb-palette.css</code>). Es wird nur noch geladen, wenn ein Palettenfeld ausgegeben wird; der Builder lädt es bei Bedarf nach und bindet den Palette-Code nicht mehr im Builder-JS mit ein.

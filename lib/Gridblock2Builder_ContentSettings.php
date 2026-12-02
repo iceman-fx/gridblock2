@@ -765,6 +765,9 @@ class Gridblock2Builder_ContentSettings
                                         if (isset($aOption["placeholder"])) {
                                             $sPlaceholder = 'placeholder="' . $aOption['placeholder'] . '"';
                                         }
+                                        if (($aSavedOptions[$sType][$sKey] ?? null) === "gridblockcontentsettingsdefault") {
+                                            $aSavedOptions[$sType][$sKey] = "";
+                                        }
                                         $sValue = "";
                                         if (isset($aSavedOptions[$sType][$sKey])) {
                                             $sValue = rex_escape($aSavedOptions[$sType][$sKey]);

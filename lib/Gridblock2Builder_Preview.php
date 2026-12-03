@@ -438,7 +438,7 @@ class Gridblock2Builder_Preview
 		foreach ($extraCssLinks as $href):
 			$head .= '<link rel="stylesheet" href="'.rex_escape($href).'">';
 		endforeach;
-		$head .= '<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent !important;}</style>';
+		$head .= '<style>html,body{margin:0;padding:0;overflow:hidden;}</style>';
 		$extensionCss = self::collectExtensionCss(false);
 		if ($extensionCss !== ''):
 			$head .= '<style class="gb-preview-css-extension">'.$extensionCss.'</style>';

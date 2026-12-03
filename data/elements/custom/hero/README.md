@@ -59,10 +59,12 @@ Die Reihenfolge der Felder entspricht der Ausgabe (Dachzeile, Überschrift, Text
 | Farbe des Textes | optional (steht unter dem Text), wie oben. Gilt für den Text; die Pluspunkte übernehmen sie, solange keine eigene Pluspunktfarbe gesetzt ist |
 | Dachzeile | optional, kleine Zeile (`p.gb-el-hero-eyebrow`) direkt über der Überschrift. Eigene Farbe (Feld "Farbe der Dachzeile") und Haken "Dachzeile fett". Leer = keine Ausgabe |
 | Text fett | Haken, setzt den Text (`p.gb-el-hero-lead`) fett (Klasse `gb-el-hero-bold`) |
+| Text kursiv | Häkchen (`text_italic`), setzt den Text kursiv (Klasse `gb-el-hero-italic`) |
 | Farbe der Pluspunkte | optional; leer = Farbe des Textes (wie bisher). Häkchen, Icons und Trenner behalten die Hervorhebungsfarbe |
 | Pluspunkte fett | Haken, setzt die Pluspunkte fett (Klasse `gb-el-hero-bold`) |
 | Maximale Breite des Textblocks | optional, Zahl (1 bis 9999) mit Einheit px oder % (bei % höchstens 100). Leer = keine Begrenzung. Wirkt als `max-width` auf `.gb-el-hero-text`; bei "Geteilt" gilt der Wert für den Text selbst, der Abstand zum Rand kommt außen dazu. Ungültige Eingaben werden ignoriert. Unabhängig von der "Maximalen Breite" des ganzen Heros |
 | Große Überschrift | Häkchen, größere Schrift. Bei H1 bis H3 wächst die Schrift um den Faktor `--gb-hero-title-scale` (Standard 1,6) auf Basis der jeweiligen Überschrift deines Projekts (der Text steckt dafür in einem eigenen Inline-Element `<gb-hero-scale>`, damit keine Projekt-Regeln für `span` greifen), bei "Normal" gilt ein fester großer Wert aus der `style.css` |
+| Überschrift kursiv | Häkchen (`heading_italic`), setzt die Überschrift kursiv (Klasse `gb-el-hero-italic`). Die Zeilenhöhe bei "Große Überschrift" und "Normal" folgt `--lineheight-header` bzw. `--ws-lineheight-header` deines Projekts, ohne diese Variablen gelten die festen Werte aus der `style.css` |
 | Text | Freitext, Zeilenumbrüche bleiben erhalten |
 | Buttons | Repeater, höchstens 3 (weitere lassen sich im Editor nicht anlegen). Felder wie beim CTA-Element: Titel, Stil (Gefüllt, Umrandet, Textlink), Link, Linkbeschreibung (Screenreader), neuer Tab, Icon, Farbe (Projektfarbe oder "Individuell", siehe unten), Hover-Farben |
 | Buttons | Klappbox mit dem Buttons-Repeater sowie Hover-Effekt und Eckenrundung |

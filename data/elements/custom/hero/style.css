@@ -71,12 +71,13 @@
 .gb-el-hero-title { margin: 0 0 0.5em; }
 .gb-el-hero-title-normal {
 	font-size: clamp(1.9rem, 4.2cqi, 3rem);
-	line-height: 1.12;
+	line-height: var(--lineheight-header, var(--ws-lineheight-header, 1.12));
 	font-weight: 700;
 }
-.gb-el-hero-title-normal.gb-el-hero-title-big { font-size: clamp(2.2rem, 7.5cqi, 5.5rem); line-height: 1.04; }
-.gb-el-hero-title-scale { display: inline; font-size: calc(1em * var(--gb-hero-title-scale, 1.6)); line-height: 1.1; }
+.gb-el-hero-title-normal.gb-el-hero-title-big { font-size: clamp(2.2rem, 7.5cqi, 5.5rem); line-height: var(--lineheight-header, var(--ws-lineheight-header, 1.04)); }
+.gb-el-hero-title-scale { display: inline; font-size: calc(1em * var(--gb-hero-title-scale, 1.6)); line-height: var(--lineheight-header, var(--ws-lineheight-header, 1.1)); }
 .gb-el-hero-accent { color: var(--gb-hero-accent); }
+.gb-el-hero .gb-el-hero-italic { font-style: italic; }
 .gb-el-hero-lead { margin: 0; font-size: 1.15em; line-height: 1.6; }
 .gb-el-hero-eyebrow { margin: 0 0 0.6em; font-size: 0.95em; letter-spacing: 0.04em; line-height: 1.4; overflow-wrap: anywhere; }
 .gb-el-hero-align-links .gb-el-hero-eyebrow { text-align: left; }

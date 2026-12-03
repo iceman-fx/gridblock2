@@ -42,6 +42,8 @@ $vttLang = GbHeroKit::pick($val('vtt_lang'), array_keys(GbHeroKit::SUBTITLE_LANG
 $maxWidth = GbHeroKit::pick($val('maxwidth'), array_map('strval', array_keys(GbHeroKit::MAX_WIDTHS)), '');
 $textMaxUnit = GbHeroKit::pick($val('text_maxu'), ['px', '%'], 'px');
 $textBold = !empty($v['text_bold']);
+$textItalic = !empty($v['text_italic']);
+$titleItalic = !empty($v['heading_italic']);
 $bulletBold = !empty($v['bullet_bold']);
 $eyebrowBold = !empty($v['eyebrow_bold']);
 
@@ -164,6 +166,7 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 				<div class="rex-form-group form-group gbh-checks">
 					<label>&nbsp;</label>
 					<div class="checkbox"><label><input type="checkbox" name="heading_big" value="checked"<?php echo $big ? ' checked' : ''; ?>> Große Überschrift</label></div>
+					<div class="checkbox"><label><input type="checkbox" name="heading_italic" value="checked"<?php echo $titleItalic ? ' checked' : ''; ?>> Überschrift kursiv</label></div>
 				</div>
 			</div>
 
@@ -175,7 +178,7 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 			<div class="rex-form-group form-group gbh-gap">
 				<label for="<?php echo $uid; ?>_text">Text</label>
 				<textarea name="text" id="<?php echo $uid; ?>_text" rows="4" class="form-control"><?php echo $esc('text'); ?></textarea>
-			<div class="checkbox gbh-checks"><label><input type="checkbox" name="text_bold" value="checked"<?php echo $textBold ? ' checked' : ''; ?>> Text fett</label></div>
+			<div class="checkbox gbh-checks"><label><input type="checkbox" name="text_bold" value="checked"<?php echo $textBold ? ' checked' : ''; ?>> Text fett</label></div><div class="checkbox"><label><input type="checkbox" name="text_italic" value="checked"<?php echo $textItalic ? ' checked' : ''; ?>> Text kursiv</label></div>
 				<div class="rex-form-group form-group" style="margin-top:15px">
 					<label for="<?php echo $uid; ?>_text_color">Farbe des Textes <small class="text-muted">(optional)</small></label>
 					<?php echo GbHeroKit::colorField('text_color', $uid.'_text_color', $val('text_color'), ['entries' => $palette, 'role' => 'bg', 'mode' => 'solid', 'placeholder' => '#rrggbb oder rgba(…)']); ?>

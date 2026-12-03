@@ -198,7 +198,7 @@ $titleLevel = GbHeroKit::pick($val('heading_level'), ['h1', 'h2', 'h3', 'normal'
 $titleIsHeading = $titleLevel !== 'normal';
 $titleBig = !empty($values['heading_big']);
 $titleTag = $titleIsHeading ? $titleLevel : 'div';
-$titleClass = 'gb-el-hero-title'.($titleIsHeading ? ' gb-el-hero-title-'.$titleLevel : ' gb-el-hero-title-normal').($titleBig ? ' gb-el-hero-title-big' : '');
+$titleClass = 'gb-el-hero-title'.($titleIsHeading ? ' gb-el-hero-title-'.$titleLevel : ' gb-el-hero-title-normal').($titleBig ? ' gb-el-hero-title-big' : '').(!empty($values['heading_italic']) ? ' gb-el-hero-italic' : '');
 $titleHtml = GbHeroKit::heading($heading, $color('accent'));
 if ($titleIsHeading && $titleBig) {
 	$titleHtml = '<gb-hero-scale class="gb-el-hero-title-scale">'.$titleHtml.'</gb-hero-scale>';
@@ -210,7 +210,7 @@ $bulletStyleAttr = ($bulletColor !== '') ? ' style="color:'.rex_escape($bulletCo
 $eyebrow = $val('eyebrow');
 $eyebrowStyle = ($color('eyebrow_color') !== '') ? ' style="color:'.rex_escape($color('eyebrow_color')).';"' : '';
 $eyebrowClass = 'gb-el-hero-eyebrow'.(!empty($values['eyebrow_bold']) ? ' gb-el-hero-bold' : '');
-$leadClass = 'gb-el-hero-lead'.(!empty($values['text_bold']) ? ' gb-el-hero-bold' : '');
+$leadClass = 'gb-el-hero-lead'.(!empty($values['text_bold']) ? ' gb-el-hero-bold' : '').(!empty($values['text_italic']) ? ' gb-el-hero-italic' : '');
 $textBoxStyle = '';
 $textMaxWidth = $val('text_maxw');
 $textMaxUnit = GbHeroKit::pick($val('text_maxu'), ['px', '%'], 'px');

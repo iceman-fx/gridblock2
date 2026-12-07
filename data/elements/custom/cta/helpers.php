@@ -33,6 +33,25 @@ if (!class_exists('GbCtaKit')) {
 			return class_exists('Gridblock2Palette') ? Gridblock2Palette::getEntries() : [];
 		}
 
+		public static function centralStyles(): array
+		{
+			return class_exists('Gridblock2ButtonStyles') ? Gridblock2ButtonStyles::getEntries() : [];
+		}
+
+		public static function styleOptions($rows): string
+		{
+			if (class_exists('Gridblock2ButtonStyles') && method_exists('Gridblock2ButtonStyles', 'selectOptions')) {
+				return Gridblock2ButtonStyles::selectOptions($rows);
+			}
+
+			return '<option value="fill" data-gbtype="fill">Gefüllt</option><option value="outline" data-gbtype="outline">Umrandet</option><option value="link" data-gbtype="link">Textlink</option>';
+		}
+
+		public static function centralButton(array $row, array $palette, string $form, string $shadow, string $class): ?array
+		{
+			return (class_exists('Gridblock2ButtonStyles') && method_exists('Gridblock2ButtonStyles', 'rowButton')) ? Gridblock2ButtonStyles::rowButton($row, $palette, $form, $shadow, $class) : null;
+		}
+
 		public static function cssValue(string $raw): string
 		{
 			return (class_exists('Gridblock2Palette') ? Gridblock2Palette::normalizeValue($raw) : null) ?? '';

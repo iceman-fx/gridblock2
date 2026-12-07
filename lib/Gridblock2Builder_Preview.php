@@ -530,6 +530,44 @@ class Gridblock2Builder_Preview
 		return $out;
 	}
 
+	private static function addDeviceContainerQueries(string $css): string
+	{	if (rex_gridblock2::getConfig('gb_builder_preview_media_to_container') !== 'checked' || stripos($css, '@media') === false):
+			return $css;
+		endif;
+
+		$css = preg_replace('#/\*.*?\*/#s', '', $css) ?? $css;
+		$length = strlen($css);
+		$pos = 0;
+		$out = '';
+
+		while (($start = stripos($css, '@media', $pos)) !== false):
+			$braceOpen = strpos($css, '{', $start);
+			if ($braceOpen === false):
+				break;
+			endif;
+
+			$depth = 1;
+			$i = $braceOpen + 1;
+			while ($i < $length && $depth > 0):
+				if ($css[$i] === '{'):
+					$depth++;
+				elseif ($css[$i] === '}'):
+					$depth--;
+				endif;
+				$i++;
+			endwhile;
+
+			$out .= substr($css, $pos, $i - $pos);
+			$condition = self::toContainerCondition(substr($css, $start + 6, $braceOpen - $start - 6));
+			if ($condition !== null):
+				$out .= '@container gbvpdev '.$condition.substr($css, $braceOpen, $i - $braceOpen);
+			endif;
+			$pos = $i;
+		endwhile;
+
+		return $out.substr($css, $pos);
+	}
+
 	public static function collectContainerQueryOverrides(string $lines): string
 	{	if (rex_gridblock2::getConfig('gb_builder_preview_media_to_container') !== 'checked'):
 			return '';
@@ -600,7 +638,7 @@ class Gridblock2Builder_Preview
 			$op .= '<style class="gb-preview-css-container-queries">'.$containerQueryOverrides.'</style>';
 		endif;
 		if ($inlineCss !== ''):
-			$op .= '<style class="gb-preview-css-element">'.$inlineCss.'</style>';
+			$op .= '<style class="gb-preview-css-element">'.self::addDeviceContainerQueries($inlineCss).'</style>';
 		endif;
 
 		return $op;

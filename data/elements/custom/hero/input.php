@@ -26,9 +26,11 @@ $ratio = GbHeroKit::pick($val('ratio'), array_keys(GbHeroKit::RATIOS), '16-9');
 $side = GbHeroKit::pick($val('media_side'), ['links', 'rechts'], 'rechts');
 $stack = GbHeroKit::pick($val('media_stack'), ['ueber', 'unter'], 'unter');
 [$overlay, $overlayStrength] = GbHeroKit::overlayState($val('overlay'), $val('overlay_strength'));
-$inset = GbHeroKit::pick($val('inset'), array_keys(GbHeroKit::INSETS), 'standard');
+$insets = GbHeroKit::insets($val('inset'));
+$insetValue = 'desktop:'.$insets['d'].'|tablet:'.$insets['t'].'|mobile:'.$insets['m'];
 $gridWidth = GbHeroKit::pick($val('grid_width'), GbHeroKit::gridWidths(), '');
-$focus = GbHeroKit::pick($val('focus'), array_keys(GbHeroKit::FOCUS), 'mitte');
+$focuses = GbHeroKit::focuses($val('focus'));
+$focusValue = 'desktop:'.$focuses['d'].'|tablet:'.$focuses['t'].'|mobile:'.$focuses['m'];
 $cardPos = GbHeroKit::pick($val('card_pos'), ['aussen', 'innen'], 'aussen');
 $cardV = GbHeroKit::pick($val('card_valign'), ['oben', 'mitte', 'unten'], 'mitte');
 $big = !empty($v['heading_big']);
@@ -51,7 +53,9 @@ $buttons = $v['buttons'] ?? '';
 $cards = $v['cards'] ?? '';
 $palette = GbHeroKit::palette();
 $buttonEffect = GbHeroKit::effect($val('effect'));
-$btnRadius = GbHeroKit::pick($val('btn_radius'), array_keys(GbHeroKit::BTN_RADII), 'pille');
+$btnForm = GbHeroKit::buttonForm($val('btn_form'), $val('btn_radius'));
+$btnShadow = GbHeroKit::pick($val('btn_shadow'), ['stil', 'ein', 'aus'], 'stil');
+$hasCentralStyles = class_exists('Gridblock2ButtonStyles') && Gridblock2ButtonStyles::getEntries() !== [];
 $split = GbHeroKit::pick($val('split'), array_keys(GbHeroKit::SPLITS), '60-40');
 $edge = GbHeroKit::pick($val('edge'), array_keys(GbHeroKit::EDGES), 'gerade');
 if ($isNew) {
@@ -79,8 +83,11 @@ $css .= '.gbh-root:has(select[name="overlay"] option[value="keine"]:checked) [da
 <style>
 <?php echo $css; ?>
 .gbh-row [data-gbh-row]{display:none!important}
-.gbh-row:has(select[name="stil"] option[value="fill"]:checked) [data-gbh-row~="fill"]{display:block!important}
-.gbh-row:has(select[name="stil"] option[value="outline"]:checked) [data-gbh-row~="outline"]{display:block!important}
+.gbh-row:has(select[name="stil"] option[data-gbtype="fill"]:checked) [data-gbh-row~="fill"]{display:block!important}
+.gbh-row:has(select[name="stil"] option[data-gbtype="outline"]:checked) [data-gbh-row~="outline"]{display:block!important}
+.gbh-ownswitch{display:none}
+.gbh-row:has(select[name="stil"] option[data-gbown]:checked) .gbh-ownswitch{display:block}
+.gbh-row:has(select[name="stil"] option[data-gbown]:checked):not(:has(input[name="ownfarbe"]:checked)) .gbh-colors{display:none}
 .gbh-row [data-gbh-ind]{display:none}
 .gbh-row:has(select[name="farbe"] option[value="ind"]:checked) [data-gbh-ind]{display:block}
 .gbh-colorpair{margin-top:10px}
@@ -190,7 +197,7 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 				<div class="gbh-group-body">
 			<div class="rex-form-group form-group">
 				<?php
-				echo Gridblock2Builder_Tree::renderRepeater('buttons', $buttons, GbHeroKit::buttonRowMarkup($palette), [
+				echo Gridblock2Builder_Tree::renderRepeater('buttons', $buttons, GbHeroKit::buttonRowMarkup($palette, $buttons), [
 					'collapsible' => true,
 					'titleField' => 'titel',
 					'titleFallback' => 'Button',
@@ -206,13 +213,22 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 					<option value="<?php echo $key; ?>"<?php echo $sel($buttonEffect, $key); ?>><?php echo rex_escape($label); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<?php if ($hasCentralStyles): ?><p class="help-block small">Nicht bei zentralen Stilen.</p><?php endif; ?>
 			</div>
 
 			<div class="rex-form-group form-group">
-				<label for="<?php echo $uid; ?>_btn_radius">Eckenrundung der Buttons</label>
-				<select name="btn_radius" id="<?php echo $uid; ?>_btn_radius" class="form-control">
-					<?php foreach (GbHeroKit::BTN_RADII as $key => $label): ?>
-					<option value="<?php echo $key; ?>"<?php echo $sel($btnRadius, $key); ?>><?php echo rex_escape($label); ?></option>
+				<label for="<?php echo $uid; ?>_btn_form">Eckenrundung der Buttons</label>
+				<select name="btn_form" id="<?php echo $uid; ?>_btn_form" class="form-control">
+					<?php foreach (['stil' => 'Wie Stil'] + GbHeroKit::BTN_RADII as $key => $label): ?>
+					<option value="<?php echo $key; ?>"<?php echo $sel($btnForm, $key); ?>><?php echo rex_escape($label); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div class="rex-form-group form-group">
+				<label for="<?php echo $uid; ?>_btn_shadow">Schatten der Buttons</label>
+				<select name="btn_shadow" id="<?php echo $uid; ?>_btn_shadow" class="form-control">
+					<?php foreach (['stil' => 'Wie Stil', 'ein' => 'An', 'aus' => 'Aus'] as $key => $label): ?>
+					<option value="<?php echo $key; ?>"<?php echo $sel($btnShadow, $key); ?>><?php echo $label; ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
@@ -334,11 +350,19 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 		</div>
 		<div class="rex-form-group form-group" data-gbh="geteilt">
 			<label for="<?php echo $uid; ?>_inset">Horizontaler Abstand des Textes zum Rand</label>
-				<select name="inset" id="<?php echo $uid; ?>_inset" class="form-control">
-					<?php foreach (GbHeroKit::INSETS as $key => $label): ?>
-					<option value="<?php echo $key; ?>"<?php echo $sel($inset, $key); ?>><?php echo rex_escape($label); ?></option>
+				<select name="inset" id="<?php echo $uid; ?>_inset" class="form-control" data-multidevice-select data-devices="desktop,tablet,mobile" data-value="<?php echo rex_escape($insetValue); ?>">
+					<option value="">Standard</option>
+					<?php foreach (array_intersect_key(GbHeroKit::INSET_LEGACY, array_flip($insets)) as $key => $label): ?>
+					<option value="<?php echo $key; ?>"><?php echo rex_escape($label); ?></option>
+					<?php endforeach; ?>
+					<?php foreach (array_diff(array_intersect(GbHeroKit::INSET_PX, $insets), array_keys(GbHeroKit::INSET_CHOICES)) as $px): ?>
+					<option value="<?php echo $px; ?>"><?php echo $px; ?> px (alt)</option>
+					<?php endforeach; ?>
+					<?php foreach (GbHeroKit::INSET_CHOICES as $px => $label): ?>
+					<option value="<?php echo $px; ?>"><?php echo rex_escape($label); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<p class="help-block small">Standard passt sich der Breite an. Tablet und Smartphone ohne Wert übernehmen den nächstgrößeren Wert.</p>
 			</div>
 				</div>
 			</details>
@@ -392,11 +416,13 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 				</div>
 				<div class="rex-form-group form-group">
 					<label for="<?php echo $uid; ?>_focus">Ausrichtung des Bildes</label>
-					<select name="focus" id="<?php echo $uid; ?>_focus" class="form-control">
+					<select name="focus" id="<?php echo $uid; ?>_focus" class="form-control" data-multidevice-select data-devices="desktop,tablet,mobile" data-value="<?php echo rex_escape($focusValue); ?>">
+						<option value="">Standard</option>
 						<?php foreach (GbHeroKit::FOCUS as $key => $focusItem): ?>
-						<option value="<?php echo $key; ?>"<?php echo $sel($focus, $key); ?>><?php echo rex_escape($focusItem[0]); ?></option>
+						<option value="<?php echo $key; ?>"><?php echo rex_escape($focusItem[0]); ?></option>
 						<?php endforeach; ?>
 					</select>
+					<p class="help-block small">Standard = Mitte. Tablet und Smartphone ohne Wert übernehmen den nächstgrößeren Wert.</p>
 				</div>
 				<div class="rex-form-group form-group" data-gbh="nebeneinander karten geteilt">
 					<label for="<?php echo $uid; ?>_media_side">Position des Bildes</label>

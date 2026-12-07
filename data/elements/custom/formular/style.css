@@ -20,3 +20,6 @@
 .gb-el-form-info-title { display: block; font-weight: 700; margin: 0 0 4px; }
 .gb-el-form .gb-el-form-info.gb-el-form-spacer { background: none; padding: 0; margin: 0; border: 0; }
 .gb-el-form .radio label, .gb-el-form .checkbox label { float: none; margin: 0 0 6px; }
+.gb-el-form-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 16px; }
+.gb-el-form-col { flex: 0 0 calc(50% - 8px); min-width: 0; }
+@media (max-width: 600px) { .gb-el-form-col { flex-basis: 100%; } }

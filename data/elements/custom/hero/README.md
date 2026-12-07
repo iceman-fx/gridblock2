@@ -71,7 +71,8 @@ Die Reihenfolge der Felder entspricht der Ausgabe (Dachzeile, Überschrift, Text
 | Hover-Effekt der Buttons | "- keine -" (Standard-Hover) oder einer der Effekte des CTA-Elements (Vergrößern, Pulsieren, Hüpfen, Gummiband, Schweben, Füllung von links, Glanzstreifen, Welle, Unterstreichung) |
 | Verhältnis von Text und Bild | nur "Geteilt" (Medien-Tab): 70 : 30, 60 : 40 (Standard), 50 : 50, 40 : 60 oder 30 : 70. Die Liste steht in `helpers.php` (`SPLITS`). Steht das Bild links, spiegelt sich das Verhältnis |
 | Kante des Bildes | nur "Geteilt": Gerade (Standard), Schräg (die Textfläche überdeckt einen Teil des Bildes) oder Schräg mit Akzentstreifen (Streifen in der Hervorhebungsfarbe). Der Überhang folgt der Breite des Elements |
-| Eckenrundung der Buttons | Pille (Standard), Abgerundet oder Eckig; wirkt auf alle Buttons des Elements (Variable `--gb-hero-btn-radius`) |
+| Eckenrundung der Buttons | Wie Stil (mitgelieferte Stile: Pille), Pille, Abgerundet oder Eckig; wirkt auf alle Buttons des Elements |
+| Schatten der Buttons | Wie Stil, An oder Aus |
 | Kurze Pluspunkte | eine pro Zeile, erscheinen unter den Buttons (oder über der Überschrift, siehe Position) |
 | Darstellung der Pluspunkte | "Mit Häkchen oder Icon" (Standard) oder "Nur Text, durch Punkte getrennt" (ohne Häkchen/Icon, Trennzeichen • in der Hervorhebungsfarbe) |
 | Position der Pluspunkte | "Unter den Buttons" (Standard), oder "Zwischen Text und Buttons". Die frühere Position "Über der Überschrift" gibt es nicht mehr (dafür die Dachzeile); bereits gespeicherte Heros mit dieser Position werden unverändert ausgegeben, das Auswahlfeld zeigt dann "Unter den Buttons" und übernimmt das beim nächsten Speichern |
@@ -80,8 +81,14 @@ Die Reihenfolge der Felder entspricht der Ausgabe (Dachzeile, Überschrift, Text
 | Position des Textblocks | neun Positionen: Oben, Mitte oder Unten jeweils links, mitte oder rechts (ein Auswahlfeld). Die vertikale Position (oben, unten) wirkt nur bei "Vollflächig", bei "Zentriert" zählt nur die horizontale. Ältere Werte (links, Mitte, rechts) bleiben gültig und entsprechen "Mitte links", "Mitte" und "Mitte rechts" |
 | Textausrichtung | links, Mitte oder rechts (nur "Zentriert" und "Vollflächig") |
 | Rasterbreite | nur "Vollflächig": - keine Begrenzung - (Standard) oder 200 bis 2000 Pixel in Schritten von 100. Setzt eine mittige Spalte dieser Breite, in der der Textblock steht ("Position des Textblocks" wirkt innerhalb der Spalte). Passend zur Inhaltsbreite der Seite steht der Text damit bündig zum übrigen Inhalt. Der Standardabstand zum Rand bleibt als Mindestabstand, bis 640 px Breite hat die Auswahl keine Wirkung. Für einen Text ganz am Rand "- keine Begrenzung -" wählen |
-| Horizontaler Abstand des Textes zum Rand | nur "Geteilt": Standard, Groß oder Sehr groß. Der Abstand passt sich der Breite an: ab 1600 px Hero-Breite gilt der Höchstwert (96, 160 oder 220 px), darunter nimmt er schnell bis zum Mindestwert ab (24, 32 oder 40 px) |
+| Horizontaler Abstand des Textes zum Rand | nur "Geteilt", je Gerät (Desktop/Tablet/Smartphone, `inset` im Format `desktop:64|tablet:32|mobile:`): "Standard", Sehr klein (20 px), Klein (40 px), Mittel (80 px), Groß (150 px) oder Sehr groß (200 px). Andere früher gespeicherte px-Werte wirken weiter und stehen als "(alt)" in der Auswahl. "Standard" passt sich der Breite an (ab 1600 px Hero-Breite 96 px, darunter schnell abnehmend bis 24 px); Tablet/Smartphone ohne Wert übernehmen den nächstgrößeren Wert (Umschaltung bei 1023 bzw. 767 px Fensterbreite). Früher gespeicherte Stufen "Groß"/"Sehr groß" wirken unverändert weiter (32–160 bzw. 40–220 px) und stehen als "(alt)" in der Auswahl |
 
+
+### Zentrale Button-Stile
+
+Im Feld "Stil" stehen zusätzlich die zentralen Stile (GB2-Einstellungen "Button-Stile" oder Extension Point `GRIDBLOCK2_BUTTONS`). Sie verhalten sich
+wie im CTA-Element: Aussehen aus dem Projekt-CSS, Farben nur mit "Farben abweichend vom Stil", ein leeres Icon-Feld übernimmt das Icon des Stils, der
+Hover-Effekt des Elements wirkt nicht.
 
 ### Farben der Buttons
 
@@ -101,7 +108,7 @@ Solange weder Bild noch Video gewählt ist, zeigt der Editor (Builder-Vorschau u
 | Bild | aus dem Medienpool, mindestens 1600 px breit. Alt-Text aus dem Medienfeld `med_alt`, ist es leer, aus dem Titel des Mediums. Ist am Medium der Haken `med_decorative` gesetzt, bleibt der Alt-Text leer (dekorativ) |
 | Video | optional, nur MP4 aus dem Medienpool. Ersetzt das Bild, das Bild dient als Standbild |
 | Untertitel | optional, VTT-Datei aus dem Medienpool plus Sprache (Deutsch, English, Français, Italiano, Español, Slovenščina). Nur bei "Nebeneinander" und "Zentriert" (Player); das stumme Hintergrundvideo bei "Vollflächig" hat keine Untertitel. Im Player standardmäßig eingeschaltet |
-| Ausrichtung des Bildes | welcher Teil des Bildes sichtbar bleibt, wenn das Bildformat es beschneidet: Mitte (Standard) oder eine der acht Randpositionen (links oben bis rechts unten). Gilt auch für Video und Standbild |
+| Ausrichtung des Bildes | welcher Teil des Bildes sichtbar bleibt, wenn das Bildformat es beschneidet: Mitte (Standard) oder eine der acht Randpositionen (links oben bis rechts unten), je Gerät wählbar (Tablet bis 1023 px, Smartphone bis 767 px; leer = Wert der größeren Ansicht). Gilt auch für Video und Standbild |
 | Abgerundete Ecken | Häkchen, Bild und Video mit abgerundeten Ecken (Standard: an, nicht bei "Vollflächig"). Ohne Häkchen sind sie eckig |
 | Schatten am Bild | Häkchen, Schatten unter Bild und Video (Standard: aus, nicht bei "Vollflächig") |
 | Bildformat | 1:1, 16:9 (Standard), 21:9, 3:1, 4:3, 3:2, 8:5, 5:8, 2:3, 3:4, 4:5. Gilt für alle Darstellungen. Bei "Vollflächig" ist es die Mindesthöhe der Fläche, bei viel Text wächst sie nach unten. Bei "Geteilt" gilt es für die Bildspalte (Breite der Spalte : Höhe), nicht für die ganze Fläche; wird der Text höher, wächst die Fläche |

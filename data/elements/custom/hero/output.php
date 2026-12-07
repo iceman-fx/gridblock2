@@ -36,7 +36,9 @@ $color = static fn (string $key, string $role = 'bg'): string => GbHeroKit::reso
 $heading = $val('heading');
 $text = $val('text');
 $buttonEffect = GbHeroKit::effect($val('effect'));
-$buttonsHtml = GbHeroKit::buttons($rowsOf('buttons'), $buttonEffect);
+$btnForm = GbHeroKit::buttonForm((string) ($values['btn_form'] ?? ''), (string) ($values['btn_radius'] ?? ''));
+$btnShadow = GbHeroKit::pick((string) ($values['btn_shadow'] ?? ''), ['stil', 'ein', 'aus'], 'stil');
+$buttonsHtml = GbHeroKit::buttons($rowsOf('buttons'), $buttonEffect, $btnForm, $btnShadow);
 if ($heading === '' && $text === '' && $buttonsHtml === '' && !rex::isBackend()) {
 	return;
 }
@@ -120,10 +122,6 @@ if ($layout === 'karten') {
 }
 
 $rootClass = 'gb-el-hero gb-el-hero-layout-'.$layout.' gb-el-hero-ratio-'.$ratio.' gb-el-hero-align-'.$align.' gb-el-hero-pos-'.$blockPos.(($layout === 'vollflaechig' && $blockVPos !== 'mitte') ? ' gb-el-hero-vpos-'.$blockVPos : '');
-$inset = GbHeroKit::pick($val('inset'), array_keys(GbHeroKit::INSETS), 'standard');
-if ($layout === 'geteilt' && $inset !== 'standard') {
-	$rootClass .= ' gb-el-hero-inset-'.$inset;
-}
 if ($layout === 'nebeneinander' || $layout === 'karten' || $layout === 'geteilt') {
 	$rootClass .= ' gb-el-hero-side-'.$side;
 }
@@ -150,9 +148,11 @@ if (!$rounded) {
 if (!empty($values['img_shadow'])) {
 	$rootClass .= ' gb-el-hero-imgshadow';
 }
-$btnRadius = GbHeroKit::pick($val('btn_radius'), array_keys(GbHeroKit::BTN_RADII), 'pille');
-if ($btnRadius !== 'pille') {
-	$rootClass .= ' gb-el-hero-btnr-'.$btnRadius;
+if ($btnForm === 'abgerundet' || $btnForm === 'eckig') {
+	$rootClass .= ' gb-el-hero-btnr-'.$btnForm;
+}
+if ($btnShadow === 'aus') {
+	$rootClass .= ' gb-el-hero-noshadow';
 }
 if ($layout === 'karten') {
 	$rootClass .= ' gb-el-hero-cards-'.$cardPos.' gb-el-hero-cardsv-'.$cardV;
@@ -162,9 +162,17 @@ if ($mediaHtml === '' && $cardsHtml === '' && $layout !== 'vollflaechig') {
 }
 
 $rootStyle = '';
-$focus = GbHeroKit::pick($val('focus'), array_keys(GbHeroKit::FOCUS), 'mitte');
-if ($focus !== 'mitte') {
-	$rootStyle .= '--gb-hero-focus:'.GbHeroKit::FOCUS[$focus][1].';';
+if ($layout === 'geteilt') {
+	foreach (GbHeroKit::insets($val('inset')) as $device => $inset) {
+		if ($inset !== '') {
+			$rootStyle .= '--gb-hero-ins'.(($device === 'd') ? '' : '-'.$device).':'.(ctype_digit($inset) ? $inset.'px' : 'var(--gb-hero-inset-'.$inset.')').';';
+		}
+	}
+}
+foreach (GbHeroKit::focuses($val('focus')) as $device => $focus) {
+	if ($focus !== '' && ($focus !== 'mitte' || $device !== 'd')) {
+		$rootStyle .= '--gb-hero-focus'.(($device === 'd') ? '' : '-'.$device).':'.GbHeroKit::FOCUS[$focus][1].';';
+	}
 }
 $maxWidth = GbHeroKit::pick($val('maxwidth'), array_map('strval', array_keys(GbHeroKit::MAX_WIDTHS)), '');
 if ($maxWidth !== '') {

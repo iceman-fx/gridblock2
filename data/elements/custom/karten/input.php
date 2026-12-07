@@ -105,6 +105,28 @@ foreach (array_keys(GbCardsKit::STYLES) as $key) {
 		?>
 	</div>
 
+	<div class="gbk-pair">
+		<div class="rex-form-group form-group" data-gbk="kachelbtn">
+			<label for="<?php echo $uid; ?>_btn_style">Button-Stil</label>
+			<select name="btn_style" id="<?php echo $uid; ?>_btn_style" class="form-control">
+				<?php echo GbCardsKit::buttonOptions(trim($val('btn_style'))); ?>
+			</select>
+		</div>
+		<div class="rex-form-group form-group" data-gbk="kachelbtn">
+			<label for="<?php echo $uid; ?>_btn_text">Button-Text <small class="text-muted">(optional)</small></label>
+			<input type="text" name="btn_text" id="<?php echo $uid; ?>_btn_text" value="<?php echo rex_escape($val('btn_text')); ?>" class="form-control" placeholder="z. B. Mehr erfahren">
+			<p class="help-block small">Wirkt nicht beim Stil „Pfeil“. Leer = nur Icon.</p>
+		</div>
+		<div class="rex-form-group form-group" data-gbk="kachelbtn">
+			<label for="<?php echo $uid; ?>_btn_pos">Button-Position</label>
+			<select name="btn_pos" id="<?php echo $uid; ?>_btn_pos" class="form-control">
+				<option value="">Unter dem Text</option>
+				<option value="neben"<?php echo ($val('btn_pos') === 'neben') ? ' selected' : ''; ?>>Neben dem Text</option>
+			</select>
+			<p class="help-block small">Wirkt nicht beim Stil „Pfeil“. Bei schmalen Karten rutscht der Button darunter.</p>
+		</div>
+	</div>
+
 	<div class="gbk-groups">
 		<label>Einstellungen</label>
 		<details class="gbk-group">

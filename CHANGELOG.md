@@ -3,6 +3,15 @@ Gridblock²
 
 Changelog
 ---------
+<b>Version 1.0.8</b>
+- Zentrale Button-Stile: Neue Einstellung "Button-Stile" (JSON) und Extension Point <code>GRIDBLOCK2_BUTTONS</code>. Hero, CTA, Karten und Formular können diese Stile verwenden; Eckenrundung und Schatten der Buttons lassen sich "Wie Stil" übernehmen oder abweichend setzen.
+- Hero: Horizontaler Abstand des Textes ("Geteilt") und Ausrichtung des Bildes je Gerät; Abstand in den Stufen Sehr klein bis Sehr groß. Früher gespeicherte Werte wirken weiter.
+- Hero: Bei "Geteilt" wirkt die Ausrichtung des Bildes wieder (das Bild ragte über seine Spalte hinaus); der Videoplayer bleibt in der Höhe der Bildfläche und hat bei "Geteilt" keine runden Ecken mehr.
+- Formular: Vorlagen "Kontaktformular" und "Bewerbungsformular", Breite je Feld (halbe Zeile), Button-Stil für den Absendebutton.
+- Karten: Button mit zentralem Stil, eigenem Text und Position neben oder unter dem Text.
+- Builder: Die Vorschau für Tablet und Smartphone berücksichtigt <code>@media</code>-Regeln und Höhen in <code>vh</code> der Elemente besser; Geräte-Auswahlfelder funktionieren auch nach "Abbrechen" wieder.
+- Hinweis für bestehende Installationen: Die Änderungen an den Custom-Elementen (Hero, CTA, Karten, Formular) wirken nur bei Neuinstallationen. Der Ordner <code>redaxo/data/addons/gridblock2/elements/</code> wird bei einem Update nicht überschrieben; dort die Dateien bei Bedarf aus <code>data/elements/</code> des Addons übernehmen.
+
 <b>Version 1.0.7</b>
 - Builder deutlich schneller: Einstellungsformulare werden erst beim Öffnen in die Seite eingesetzt, Vorschauen erst geladen, wenn sie in den sichtbaren Bereich kommen, Geräte-Felder und Farbwähler in geschlossenen Formularen starten erst beim Öffnen.
 - Builder: Nach "Block übernehmen" bleibt die Ansicht an der bisherigen Scrollposition (normal und im Vollbild).

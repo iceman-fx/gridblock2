@@ -901,7 +901,9 @@ class Gridblock2Builder_Tree
 			return '';
 		}
 
-		return rex_file::get($dir.'/style.css') ?? '';
+		$css = rex_file::get($dir.'/style.css') ?? '';
+
+		return str_contains($css, Gridblock2ButtonStyles::CSS_MARKER) ? str_replace(Gridblock2ButtonStyles::CSS_MARKER, Gridblock2ButtonStyles::css(), $css) : $css;
 	}
 
 	private static function getSystemElementMeta(string $key, string $fallbackLabel, string $fallbackIcon): array
@@ -1501,6 +1503,9 @@ class Gridblock2Builder_Tree
 		}
 
 		$generated = (int) filemtime($path);
+		if ((int) filemtime(__DIR__.'/Gridblock2ButtonStyles.php') > $generated) {
+			return true;
+		}
 		foreach (array_keys(self::discoverCustomElementTypes()) as $type) {
 			$dir = self::resolveElementDir('custom/'.$type);
 			if ($dir !== null && is_file($dir.'/style.css') && (int) filemtime($dir.'/style.css') > $generated) {

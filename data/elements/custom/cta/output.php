@@ -28,11 +28,17 @@ if ($legacy) {
 
 $align = (string) ($values['align'] ?? 'links');
 $align = in_array($align, ['mitte', 'rechts'], true) ? $align : 'links';
-$radius = (string) ($values['radius'] ?? 'pille');
-$radius = in_array($radius, ['abgerundet', 'eckig'], true) ? $radius : 'pille';
+$form = (string) ($values['form'] ?? '');
+if (!in_array($form, ['stil', 'pille', 'abgerundet', 'eckig'], true)) {
+	$form = in_array((string) ($values['radius'] ?? ''), ['abgerundet', 'eckig'], true) ? (string) $values['radius'] : 'stil';
+}
+$shadowMode = (string) ($values['shadowmode'] ?? '');
+if (!in_array($shadowMode, ['stil', 'ein', 'aus'], true)) {
+	$shadowMode = (array_key_exists('buttons', $values) && in_array((string) ($values['shadow'] ?? ''), ['', 'aus'], true)) ? 'aus' : 'stil';
+}
 
-$wrapperClass = 'gb-el-cta-align gb-el-cta-align-'.$align.' gb-el-cta-radius-'.$radius;
-if (!$legacy && in_array((string) ($values['shadow'] ?? ''), ['', 'aus'], true)) {
+$wrapperClass = 'gb-el-cta-align gb-el-cta-align-'.$align.' gb-el-cta-radius-'.($form === 'stil' ? 'pille' : $form);
+if ($shadowMode === 'aus') {
 	$wrapperClass .= ' gb-el-cta-shadow-off';
 }
 if (!empty($values['full'])) {
@@ -67,8 +73,13 @@ foreach ($rows as $row) {
 	$stil = (string) ($row['stil'] ?? 'fill');
 	$stil = in_array($stil, ['outline', 'link'], true) ? $stil : 'fill';
 
+	$iconOnly = false;
 	$icon = trim((string) ($row['icon'] ?? ''));
-	$iconposition = ((string) ($row['iconposition'] ?? 'links')) === 'rechts' ? 'rechts' : 'links';
+	$central = GbCtaKit::centralButton($row, $palette, $form, $shadowMode, $iconOnly ? 'gb-el-cta-iconly' : '');
+	if ($central !== null) {
+		$icon = $central['icon'];
+	}
+	$iconposition = ($central['position'] ?? (string) ($row['iconposition'] ?? '')) === 'rechts' ? 'rechts' : 'links';
 
 	$style = '';
 	$classes = '';
@@ -125,13 +136,19 @@ foreach ($rows as $row) {
 		$label = ($label !== '' ? $label : $titel).' (öffnet in neuem Tab)';
 	}
 
+	$classAttr = 'gb-el-cta gb-el-cta-style-'.$stil.' gb-el-cta-icon-'.$iconposition.$classes;
+	if ($central !== null) {
+		$classAttr = rex_escape($central['class']);
+		$style = $central['style'];
+	}
+
 	$tag = ($href !== '') ? 'a' : 'span';
 	$attributes = ($href !== '') ? ' href="'.rex_escape($href).'"' : '';
 	$attributes .= $newTab ? ' target="_blank" rel="noopener"' : '';
 	$attributes .= ($href !== '' && $label !== '') ? ' aria-label="'.rex_escape($label).'"' : '';
 	$attributes .= ($style !== '') ? ' style="'.$style.'"' : '';
 
-	$buttons .= "\t".'<'.$tag.' class="gb-el-cta gb-el-cta-style-'.$stil.' gb-el-cta-icon-'.$iconposition.$classes.'"'.$attributes.'>'.$innerHtml.'</'.$tag.'>'."\n";
+	$buttons .= "\t".'<'.$tag.' class="'.$classAttr.'"'.$attributes.'>'.$innerHtml.'</'.$tag.'>'."\n";
 }
 
 if ($buttons === '') {

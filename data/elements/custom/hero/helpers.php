@@ -32,11 +32,30 @@ if (!class_exists('GbHeroKit')) {
 		];
 
 		//Abstand des Textes zum Rand bei "Vollflaechig": Schluessel => Bezeichnung (die Werte stehen in style.css)
-		public const INSETS = [
-			'standard' => 'Standard',
-			'gross' => 'Groß',
-			'sehr-gross' => 'Sehr groß',
-		];
+		public const INSET_PX = [16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 150, 160, 200];
+
+		public const INSET_CHOICES = [20 => 'Sehr klein', 40 => 'Klein', 80 => 'Mittel', 150 => 'Groß', 200 => 'Sehr groß'];
+
+		public const INSET_LEGACY = ['gross' => 'Groß (alt)', 'sehr-gross' => 'Sehr groß (alt)'];
+
+		public static function insets(string $raw): array
+		{
+			$raw = trim($raw);
+			if ($raw !== '' && !str_contains($raw, ':')) {
+				$raw = 'desktop:'.$raw;
+			}
+			$result = ['d' => '', 't' => '', 'm' => ''];
+			foreach (explode('|', $raw) as $part) {
+				[$device, $value] = array_pad(explode(':', $part, 2), 2, '');
+				$key = ['desktop' => 'd', 'tablet' => 't', 'mobile' => 'm'][$device] ?? null;
+				$value = rawurldecode($value);
+				if ($key !== null && (isset(self::INSET_LEGACY[$value]) || in_array($value, array_map('strval', self::INSET_PX), true))) {
+					$result[$key] = $value;
+				}
+			}
+
+			return $result;
+		}
 
 		public const OVERLAYS = [
 			'keine' => '- keine -',
@@ -80,7 +99,7 @@ if (!class_exists('GbHeroKit')) {
 
 		//Ausrichtung des Bildes (Bildausschnitt): Schluessel => [Bezeichnung, CSS object-position]
 		public const FOCUS = [
-			'mitte' => ['Mitte (Standard)', 'center'],
+			'mitte' => ['Mitte', 'center'],
 			'oben-links' => ['Links oben', 'left top'],
 			'oben' => ['Mitte oben', 'center top'],
 			'oben-rechts' => ['Rechts oben', 'right top'],
@@ -90,6 +109,25 @@ if (!class_exists('GbHeroKit')) {
 			'unten' => ['Mitte unten', 'center bottom'],
 			'unten-rechts' => ['Rechts unten', 'right bottom'],
 		];
+
+		public static function focuses(string $raw): array
+		{
+			$raw = trim($raw);
+			if ($raw !== '' && !str_contains($raw, ':')) {
+				$raw = 'desktop:'.$raw;
+			}
+			$result = ['d' => '', 't' => '', 'm' => ''];
+			foreach (explode('|', $raw) as $part) {
+				[$device, $value] = array_pad(explode(':', $part, 2), 2, '');
+				$key = ['desktop' => 'd', 'tablet' => 't', 'mobile' => 'm'][$device] ?? null;
+				$value = rawurldecode($value);
+				if ($key !== null && isset(self::FOCUS[$value])) {
+					$result[$key] = $value;
+				}
+			}
+
+			return $result;
+		}
 
 		//Sprachen fuer die Untertitel-Auswahl: Code => Bezeichnung
 		public const SUBTITLE_LANGS = [
@@ -351,7 +389,30 @@ if (!class_exists('GbHeroKit')) {
 			return ['style' => $style.$attrs['style'], 'class' => ' gb-el-hero-btn-pal'.$attrs['class']];
 		}
 
-		public static function buttons(array $rows, string $effect = ''): string
+		public static function styleOptions($rows): string
+		{
+			if (class_exists('Gridblock2ButtonStyles') && method_exists('Gridblock2ButtonStyles', 'selectOptions')) {
+				return Gridblock2ButtonStyles::selectOptions($rows);
+			}
+
+			return '<option value="fill" data-gbtype="fill">Gefüllt</option><option value="outline" data-gbtype="outline">Umrandet</option><option value="link" data-gbtype="link">Textlink</option>';
+		}
+
+		public static function centralButton(array $row, array $palette, string $form, string $shadow, string $class): ?array
+		{
+			return (class_exists('Gridblock2ButtonStyles') && method_exists('Gridblock2ButtonStyles', 'rowButton')) ? Gridblock2ButtonStyles::rowButton($row, $palette, $form, $shadow, $class) : null;
+		}
+
+		public static function buttonForm(string $form, string $radius): string
+		{
+			if (in_array($form, ['stil', 'pille', 'abgerundet', 'eckig'], true)) {
+				return $form;
+			}
+
+			return in_array($radius, ['abgerundet', 'eckig'], true) ? $radius : 'stil';
+		}
+
+		public static function buttons(array $rows, string $effect = '', string $form = 'stil', string $shadow = 'stil'): string
 		{
 			$out = '';
 			$count = 0;
@@ -370,7 +431,11 @@ if (!class_exists('GbHeroKit')) {
 				$newTab = ($href !== '') && !str_starts_with($href, '#') && !empty($row['newtab']);
 				$style = self::pick((string) ($row['stil'] ?? 'fill'), ['fill', 'outline', 'link'], 'fill');
 				$icon = trim((string) ($row['icon'] ?? ''));
-				$iconRight = ((string) ($row['iconposition'] ?? 'links')) === 'rechts';
+				$central = self::centralButton($row, $palette, $form, $shadow, ($title === '' && $icon !== '') ? 'gb-el-hero-btn-iconly' : '');
+				if ($central !== null) {
+					$icon = $central['icon'];
+				}
+				$iconRight = ($central['position'] ?? (string) ($row['iconposition'] ?? '')) === 'rechts';
 
 				$inline = '';
 				$classes = '';
@@ -423,13 +488,19 @@ if (!class_exists('GbHeroKit')) {
 					$label = ($label !== '' ? $label : $title).' (öffnet in neuem Tab)';
 				}
 
+				$classAttr = 'gb-el-hero-btn gb-el-hero-btn-'.$style.$classes;
+				if ($central !== null) {
+					$classAttr = rex_escape($central['class']);
+					$inline = $central['style'];
+				}
+
 				$tag = ($href !== '') ? 'a' : 'span';
 				$attributes = ($href !== '') ? ' href="'.rex_escape($href).'"' : '';
 				$attributes .= $newTab ? ' target="_blank" rel="noopener"' : '';
 				$attributes .= ($href !== '' && $label !== '') ? ' aria-label="'.rex_escape($label).'"' : '';
 				$attributes .= ($inline !== '') ? ' style="'.$inline.'"' : '';
 
-				$out .= '<'.$tag.' class="gb-el-hero-btn gb-el-hero-btn-'.$style.$classes.'"'.$attributes.'>'.$inner.'</'.$tag.'>';
+				$out .= '<'.$tag.' class="'.$classAttr.'"'.$attributes.'>'.$inner.'</'.$tag.'>';
 			}
 
 			return $out;
@@ -457,7 +528,7 @@ if (!class_exists('GbHeroKit')) {
 		}
 
 		//Zeilenmarkup des Button-Repeaters im Editor (Felder wie beim CTA-Element)
-		public static function buttonRowMarkup(array $palette = []): string
+		public static function buttonRowMarkup(array $palette = [], $rows = []): string
 		{
 			$markup = <<<'HTML'
 				<div class="gbh-row">
@@ -469,9 +540,7 @@ if (!class_exists('GbHeroKit')) {
 						<div class="rex-form-group form-group">
 							<label>Stil</label>
 							<select name="stil" class="form-control">
-								<option value="fill">Gefüllt</option>
-								<option value="outline">Umrandet</option>
-								<option value="link">Textlink</option>
+								<!--GBH_STYLES-->
 							</select>
 						</div>
 					</div>
@@ -495,6 +564,7 @@ if (!class_exists('GbHeroKit')) {
 						<div class="rex-form-group form-group">
 							<label>Position Icon</label>
 							<select name="iconposition" class="form-control">
+								<option value="">Standard</option>
 								<option value="links">Links</option>
 								<option value="rechts">Rechts</option>
 							</select>
@@ -504,7 +574,9 @@ if (!class_exists('GbHeroKit')) {
 				</div>
 				HTML;
 
-			return str_replace('<!--GBH_COLORS-->', self::buttonColorsMarkup($palette), $markup);
+			$colors = '<div class="gbh-ownswitch checkbox"><label><input type="checkbox" name="ownfarbe" value="checked" {{ownfarbe|checked}}> Farben abweichend vom Stil</label></div><div class="gbh-colors">'.self::buttonColorsMarkup($palette).'</div>';
+
+			return str_replace(['<!--GBH_COLORS-->', '<!--GBH_STYLES-->'], [$colors, self::styleOptions($rows)], $markup);
 		}
 
 		//Zeilenmarkup des Karten-Repeaters im Editor (Feldnamen kbild/ktext: gleiche Namen wie die Hauptfelder bild/text wuerden sich beim Speichern ueberschreiben)

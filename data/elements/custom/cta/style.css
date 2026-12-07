@@ -218,3 +218,6 @@
 @media (prefers-reduced-motion: reduce) {
 	[class*="gb-el-cta-fx-"] .gb-el-cta, [class*="gb-el-cta-fx-"] .gb-el-cta::before, [class*="gb-el-cta-fx-"] .gb-el-cta::after { transition: none !important; animation: none !important; }
 }
+
+.gb-el-cta-full .gb-btn { flex: 1 1 100%; width: 100%; box-sizing: border-box; text-align: center; }
+/* @gb-buttons */

@@ -41,6 +41,7 @@ $configDefaults = [
 		'gb_elements_css_frontend'				=> '',
 		'gb_builder_preview_visibility_fixes'	=> "[data-aos] { opacity: 1 !important; transform: none !important; }",
 		'gb_builder_palette'					=> '',
+		'gb_builder_buttons'					=> '',
 		'gb_builder_preview_mode_modules'		=> '',
 		'gb_builder_preview_media_to_container'	=> 'checked',
 		'gb_builder_preview_block_links'		=> 'checked',

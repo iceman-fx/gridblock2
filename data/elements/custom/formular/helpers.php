@@ -101,6 +101,7 @@ if (!class_exists('GbFormKit')) {
 
 				$field = [
 					'type' => $type,
+					'half' => $type !== 'step' && ($row['fwidth'] ?? '') === 'half',
 					'label' => trim((string) ($row['label'] ?? '')),
 					'required' => !empty($row['required']) && in_array($type, self::INPUT_TYPES, true),
 					'options' => [],
@@ -235,13 +236,22 @@ if (!class_exists('GbFormKit')) {
 				$yform->setValueField('html', ['gbf_step_1', '', self::stepOpen($stepNo, $steps[0])]);
 			}
 
-			foreach ($fields as $field) {
+			$rowOpen = false;
+			foreach ($fields as $index => $field) {
+				if ($rowOpen && !$field['half']) {
+					$yform->setValueField('html', ['gbf_row_end_'.$index, '', '</div>']);
+					$rowOpen = false;
+				}
 				if ($field['type'] === 'step') {
 					$stepNo++; // @phpstan-ignore variable.undefined
 					$title = $field['label'] !== '' ? $field['label'] : 'Schritt '.$stepNo;
 					$steps[] = $title;
 					$yform->setValueField('html', ['gbf_step_'.$stepNo, '', '</fieldset>'.self::stepOpen($stepNo, $title)]);
 					continue;
+				}
+				if ($field['half']) {
+					$yform->setValueField('html', ['gbf_col_'.$index, '', ($rowOpen ? '' : '<div class="gb-el-form-row">').'<div class="gb-el-form-col">']);
+					$rowOpen = true;
 				}
 				if ($field['type'] === 'info') {
 					$infoHtml = '';
@@ -253,15 +263,22 @@ if (!class_exists('GbFormKit')) {
 					}
 					$spacer = $field['label'] === '' && trim($field['text']) === '';
 					$yform->setValueField('html', ['gbf_info_'.md5($field['label'].'|'.$field['text']), '', '<div class="gb-el-form-info'.($spacer ? ' gb-el-form-spacer' : '').'">'.$infoHtml.'</div>']);
-					continue;
+				} else {
+					self::addField($yform, $field);
 				}
-				self::addField($yform, $field);
+				if ($field['half']) {
+					$yform->setValueField('html', ['gbf_col_end_'.$index, '', '</div>']);
+				}
+			}
+			if ($rowOpen) {
+				$yform->setValueField('html', ['gbf_row_last', '', '</div>']);
 			}
 
 			if (class_exists('rex_yform_value_spam_protection')) {
 				$yform->setValueField('spam_protection', ['honeypot', self::msg('spam_label'), self::msg('spam_error'), '0']);
 			}
-			$yform->setValueField('submit', ['gbf_submit', $submitLabel, '', '1']);
+			$central = self::submitButton((string) ($values['submit_style'] ?? ''));
+			$yform->setValueField('submit', $central === null ? ['gbf_submit', $submitLabel, '', '1'] : ['gbf_submit', $submitLabel, '', '1', '', $central['class']]);
 			if ($hasSteps) {
 				$yform->setValueField('html', ['gbf_step_end', '', '</fieldset>']);
 			}
@@ -273,6 +290,10 @@ if (!class_exists('GbFormKit')) {
 			}
 
 			$html = $yform->getForm();
+			if ($central !== null && $central['icon'] !== '') {
+				$icon = '<i class="'.rex_escape($central['icon']).'" aria-hidden="true"></i>';
+				$html = (string) preg_replace_callback('~(<button\b[^>]*\bgb-el-form-submit\b[^>]*>)(.*?)(</button>)~s', static fn (array $m): string => $m[1].($central['position'] === 'rechts' ? $m[2].' '.$icon : $icon.' '.$m[2]).$m[3], $html);
+			}
 			$note = trim((string) ($values['note'] ?? ''));
 
 			$out = '<div class="gb-el-form" id="'.rex_escape($id).'-wrap"'.($hasSteps ? ' data-gb-steps="'.rex_escape((string) json_encode($steps)).'"' : '').'>';
@@ -286,6 +307,87 @@ if (!class_exists('GbFormKit')) {
 			}
 
 			return $out;
+		}
+
+
+		public static function templates(): array
+		{
+			$consent = ['type' => 'checkbox', 'label' => 'Ich habe die Datenschutzerklärung gelesen und bin mit der Verarbeitung meiner Angaben einverstanden.', 'name' => 'datenschutz', 'options' => 'Akzeptiert', 'required' => 'checked'];
+			$field = static fn (string $type, string $label, string $name, array $extra = []): array => $extra + ['type' => $type, 'label' => $label, 'name' => $name];
+			$must = ['required' => 'checked'];
+			$half = ['fwidth' => 'half'];
+			$file = ['fexts' => 'pdf, jpg, jpeg, png', 'help' => 'Erlaubt: {types}, höchstens {max}.'];
+
+			return [
+				'kontakt' => [
+					'label' => 'Kontaktformular',
+					'settings' => [
+						'subject' => '',
+						'success_text' => 'Vielen Dank! Ihre Nachricht wurde versendet.',
+						'confirm_subject' => 'Ihre Anfrage',
+						'confirm_text' => "Hallo {name},\n\nvielen Dank für Ihre Nachricht. Wir melden uns in Kürze bei Ihnen.\n\nIhre Angaben:\n{all-fields}",
+					],
+					'fields' => [
+						$field('text', 'Name', 'name', $must),
+						$field('email', 'E-Mail', 'email', $must),
+						$field('textarea', 'Nachricht', 'nachricht', $must),
+						$consent,
+					],
+				],
+				'bewerbung' => [
+					'label' => 'Bewerbungsformular',
+					'settings' => [
+						'subject' => 'Neue Bewerbung von {vorname} {nachname}',
+						'success_text' => 'Vielen Dank! Ihre Bewerbung wurde versendet.',
+						'confirm_subject' => 'Ihre Bewerbung',
+						'confirm_text' => "Hallo {vorname} {nachname},\n\nvielen Dank für Ihre Bewerbung. Wir melden uns in Kürze bei Ihnen.\n\nIhre Angaben:\n{all-fields}",
+					],
+					'fields' => [
+						$field('text', 'Vorname', 'vorname', $must + $half),
+						$field('text', 'Nachname', 'nachname', $must + $half),
+						$field('email', 'E-Mail', 'email', $must + $half),
+						$field('tel', 'Telefon', 'telefon', $half),
+						$field('text', 'Stelle', 'stelle', $must + $half),
+						$field('date', 'Frühester Eintritt', 'eintritt', $half),
+						$field('textarea', 'Nachricht', 'nachricht'),
+						$field('file', 'Lebenslauf', 'lebenslauf', $must + $file),
+						$field('file', 'Weitere Unterlagen', 'unterlagen', $file),
+						$consent,
+					],
+				],
+			];
+		}
+
+
+		public static function styleOptions(string $selected): string
+		{
+			$central = class_exists('Gridblock2ButtonStyles') ? Gridblock2ButtonStyles::getEntries() : [];
+			$prefix = class_exists('Gridblock2ButtonStyles') ? Gridblock2ButtonStyles::PREFIX : 'btn:';
+			$options = [];
+			if (str_starts_with($selected, $prefix) && !isset($central[substr($selected, strlen($prefix))])) {
+				$options[$selected] = 'Alt: '.substr($selected, strlen($prefix));
+			}
+			foreach ($central as $key => $entry) {
+				$options[$prefix.$key] = (string) $entry['label'];
+			}
+			if ($options === []) {
+				return '';
+			}
+
+			$html = '<option value="">Standard (wie bisher)</option><optgroup label="Zentrale Stile">';
+			foreach ($options as $value => $label) {
+				$html .= '<option value="'.rex_escape($value).'"'.($value === $selected ? ' selected' : '').'>'.rex_escape($label).'</option>';
+			}
+
+			return $html.'</optgroup>';
+		}
+
+
+		private static function submitButton(string $style): ?array
+		{
+			return (class_exists('Gridblock2ButtonStyles') && method_exists('Gridblock2ButtonStyles', 'rowButton'))
+				? Gridblock2ButtonStyles::rowButton(['stil' => $style], [], 'stil', 'stil', 'gb-el-form-submit')
+				: null;
 		}
 
 

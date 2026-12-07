@@ -156,7 +156,10 @@ Gelten in Betreff, Text und Bestätigung. Unbekannte Platzhalter bleiben unverä
 
 ## Button, Weiterleitung, Sonstiges
 
+- **Vorlage:** Ganz oben, "Kontaktformular" oder "Bewerbungsformular". "Übernehmen" ersetzt nach Rückfrage alle Felder, den Betreff und die Texte nach dem Absenden.
+- **Breite je Feld:** "Halbe Zeile" stellt aufeinanderfolgende halbe Felder nebeneinander, auf schmalen Bildschirmen untereinander.
 - **Beschriftung des Buttons:** Standard "Absenden".
+- **Button-Stil:** erscheint nur, wenn zentrale Button-Stile vorhanden sind. "Standard" lässt den Button wie bisher; ein zentraler Stil gibt dem Absendebutton dessen Klasse und Icon. "Weiter" und "Zurück" bleiben unverändert.
 - **Text nach dem Absenden:** Meldung nach erfolgreichem Versand. Neue Formulare sind vorbelegt.
 - **Weiterleitung nach dem Absenden:** optional, interner Artikel oder URL. Sie ersetzt den Text.
 - **Hinweis unter dem Formular:** kleiner Text unter dem Button.

@@ -25,18 +25,25 @@ werden nicht ausgegeben.
 | Feld | Wirkung |
 |---|---|
 | Titel | Beschriftung des Buttons |
-| Stil | Gefüllt, Umrandet oder Textlink |
+| Stil | Gefüllt, Umrandet, Textlink oder ein zentraler Stil (siehe unten) |
 | Link | alle Linktypen (Artikel, URL, Medium, E-Mail, Telefon). Ohne Link wird ein `<span>` statt eines `<a>` ausgegeben |
 | Linkbeschreibung | optional, für Screenreader. Ersetzt den Titel als zugänglicher Name (`aria-label`). Sie sollte den sichtbaren Titel enthalten und das Ziel beschreiben. Leer = Titel |
 | Link in neuem Fenster öffnen | Häkchen unter dem Link, setzt `target="_blank"` und `rel="noopener"`. Screenreader erfahren automatisch "(öffnet in neuem Tab)" |
 | Fontawesome-Icon | vollständige Klassen, wie im Frontend eingebunden (z. B. `fas fa-arrow-right`). Ist das Addon `fa_iconpicker` aktiv, öffnet ein Klick ins Feld die Icon-Auswahl |
-| Position Icon | links oder rechts vom Titel |
+| Position Icon | Standard (zentraler Stil: dessen Vorgabe, sonst links), links oder rechts |
 | Farbe | nur sichtbar, wenn in den GB2-Einstellungen Projektfarben gepflegt sind: eine Projektfarbe oder "Individuell" (siehe unten) |
 | Hintergrundfarbe | nur bei "Gefüllt". Bei vorhandenen Projektfarben unter "Individuell" |
 | Textfarbe | bei "Umrandet" auch Rahmenfarbe, bei "Textlink" die Linkfarbe |
 | Hover-Hintergrund, Hover-Text | optional, bei "Gefüllt" und "Umrandet". Ohne Projektfarben eingeklappt unter "Hover-Farben" |
 
 Eigene Farben legen Redakteure frei fest, der Kontrast wird nicht geprüft.
+
+## Zentrale Button-Stile
+
+Stile aus den GB2-Einstellungen ("Button-Stile") oder von AddOns (Extension Point `GRIDBLOCK2_BUTTONS`, z. B. Website-Einstellungen) stehen im Feld "Stil"
+unter "Zentrale Stile". Der Button erhält dann nur die Klassen `gb-btn` und die des Stils, das Aussehen kommt aus dem Projekt-CSS. Farben folgen dem Stil,
+bis "Farben abweichend vom Stil" angehakt ist. Ist das Icon-Feld leer, gilt das Icon des Stils. Der Hover-Effekt des Elements wirkt auf diese Buttons nicht.
+Eckenrundung und Schatten können für das ganze Element abweichen (Klassen `gb-btn-r-*`, `gb-btn-s-*`).
 
 ## Projektfarben
 
@@ -64,9 +71,9 @@ ziehen alle Buttons mit. Wird eine Bezeichnung umbenannt, verlieren Buttons dies
 | Feld | Wirkung |
 |---|---|
 | Ausrichtung | links, Mitte oder rechts |
-| Eckenrundung | Pille, Abgerundet oder Eckig |
+| Eckenrundung | Wie Stil (mitgelieferte Stile: Pille), Pille, Abgerundet oder Eckig |
 | Hover-Effekt | "- keine -" (Standard, der bisherige Hover) oder einer der Effekte unten |
-| Schatten | Häkchen, Standard an (wirkt nur bei "Gefüllt") |
+| Schatten | Wie Stil (mitgelieferte Stile: nur "Gefüllt" mit Schatten), An oder Aus |
 | Volle Breite | jeder Button über die gesamte Breite, mehrere Buttons stehen untereinander |
 
 

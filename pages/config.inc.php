@@ -31,13 +31,13 @@ $gbGapDraft = null;
 
 //Projektfarben vorab pruefen: bei Fehlern wird nichts gespeichert, die Eingaben bleiben im Formular
 if ($func == "save" && isset($_POST['submit'])):
-	$gbPaletteDraft = ['base' => (string) rex_post('gb_builder_palette', 'string', ''), 'domains' => (array) rex_post('gb_domain', 'array', [])];
-	$gbPaletteErrors = Gridblock2Palette::parse($gbPaletteDraft['base'])['errors'];
+	$gbPaletteDraft = ['base' => (string) rex_post('gb_builder_palette', 'string', ''), 'buttons' => (string) rex_post('gb_builder_buttons', 'string', ''), 'domains' => (array) rex_post('gb_domain', 'array', [])];
+	$gbPaletteErrors = array_merge(Gridblock2Palette::parse($gbPaletteDraft['base'])['errors'], Gridblock2ButtonStyles::parse($gbPaletteDraft['buttons'])['errors']);
 	foreach ($gbPaletteDraft['domains'] as $gbPalDomainId => $gbPalDomain):
 		if (!is_array($gbPalDomain) || !empty($gbPalDomain['remove'])):
 			continue;
 		endif;
-		foreach (Gridblock2Palette::parse((string) ($gbPalDomain['gb_builder_palette'] ?? ''))['errors'] as $gbPalError):
+		foreach (array_merge(Gridblock2Palette::parse((string) ($gbPalDomain['gb_builder_palette'] ?? ''))['errors'], Gridblock2ButtonStyles::parse((string) ($gbPalDomain['gb_builder_buttons'] ?? ''))['errors']) as $gbPalError):
 			$gbPaletteErrors[] = $this->i18n('a2034_palette_err_domain', (string) (int) $gbPalDomainId).' '.$gbPalError;
 		endforeach;
 	endforeach;
@@ -87,6 +87,7 @@ if ($func == "save" && isset($_POST['submit']) && $gbPaletteErrors === [] && $gb
 		'gb_builder_element_preview_iframe'		=> rex_post('gb_builder_element_preview_iframe'),
 		'gb_builder_preview_visibility_fixes'	=> rex_post('gb_builder_preview_visibility_fixes'),
 		'gb_builder_palette'					=> (string) rex_post('gb_builder_palette', 'string', ''),
+		'gb_builder_buttons'					=> (string) rex_post('gb_builder_buttons', 'string', ''),
 		'gb_builder_preview_media_to_container'	=> rex_post('gb_builder_preview_media_to_container'),
 		'gb_builder_compacttoolbox'				=> rex_post('gb_builder_compacttoolbox'),
 		'gb_builder_draghandle'					=> rex_post('gb_builder_draghandle'),
@@ -690,6 +691,14 @@ if (isset($config) && is_array($config) && !array_key_exists('gb_builder_preview
 			</dl>
 
 			<dl class="rex-form-group form-group gb-ms-fullrow">
+				<dt><label for="gb_builder_buttons"><?php echo $this->i18n('a2034_config_gb_builder_buttons'); ?></label></dt>
+				<dd>
+					<textarea name="gb_builder_buttons" id="gb_builder_buttons" rows="5" class="form-control" spellcheck="false" placeholder="<?php echo rex_escape(Gridblock2ButtonStyles::EXAMPLE); ?>"><?php echo rex_escape($gbPaletteDraft['buttons'] ?? @$config['gb_builder_buttons']); ?></textarea>
+					<span class="infoblock"><?php echo $this->i18n('a2034_config_gb_builder_buttons_info'); ?></span>
+				</dd>
+			</dl>
+
+			<dl class="rex-form-group form-group gb-ms-fullrow">
 				<dt><label for="gb_builder_preview_wrapper_class"><?php echo $this->i18n('a2034_config_gb_builder_preview_wrapper_class'); ?></label></dt>
 				<dd>
 					<input type="text" name="gb_builder_preview_wrapper_class" id="gb_builder_preview_wrapper_class" value="<?php echo rex_escape(@$config['gb_builder_preview_wrapper_class']); ?>" class="form-control" placeholder="z. B. content" />
@@ -714,7 +723,7 @@ if (isset($config) && is_array($config) && !array_key_exists('gb_builder_preview
 						</select>
 					</dd>
 				</dl>
-				<?php foreach (($gbMsDomains + array_fill_keys(array_keys($gbMsOrphans), null)) as $gbMsId => $gbMsName): $gbMsOwn = (array) ($gbMsStored[(string) $gbMsId] ?? []); $gbMsMode = (($gbMsOwn['mode'] ?? 'merge') === 'replace') ? 'replace' : 'merge'; if ($gbPaletteDraft !== null && isset($gbPaletteDraft['domains'][$gbMsId]['gb_builder_palette'])) { $gbMsOwn['gb_builder_palette'] = (string) $gbPaletteDraft['domains'][$gbMsId]['gb_builder_palette']; } ?>
+				<?php foreach (($gbMsDomains + array_fill_keys(array_keys($gbMsOrphans), null)) as $gbMsId => $gbMsName): $gbMsOwn = (array) ($gbMsStored[(string) $gbMsId] ?? []); $gbMsMode = (($gbMsOwn['mode'] ?? 'merge') === 'replace') ? 'replace' : 'merge'; if ($gbPaletteDraft !== null && isset($gbPaletteDraft['domains'][$gbMsId]['gb_builder_palette'])) { $gbMsOwn['gb_builder_palette'] = (string) $gbPaletteDraft['domains'][$gbMsId]['gb_builder_palette']; } if ($gbPaletteDraft !== null && isset($gbPaletteDraft['domains'][$gbMsId]['gb_builder_buttons'])) { $gbMsOwn['gb_builder_buttons'] = (string) $gbPaletteDraft['domains'][$gbMsId]['gb_builder_buttons']; } ?>
 				<div class="gb-ms-domain" id="gb-ms-d<?php echo (int) $gbMsId; ?>" data-domain="<?php echo (int) $gbMsId; ?>" hidden>
 					<?php if ($gbMsName === null): ?>
 					<div class="alert alert-warning">
@@ -737,13 +746,13 @@ if (isset($config) && is_array($config) && !array_key_exists('gb_builder_preview
 					</dl>
 					<div class="gb-ms-fieldgrid">
 					<?php foreach ($gbMsFields as $gbMsField): ?>
-					<dl class="rex-form-group form-group<?php echo in_array($gbMsField, ['gb_builder_preview_wrapper_class', 'gb_builder_palette'], true) ? ' gb-ms-fullrow' : ''; ?>">
+					<dl class="rex-form-group form-group<?php echo in_array($gbMsField, ['gb_builder_preview_wrapper_class', 'gb_builder_palette', 'gb_builder_buttons'], true) ? ' gb-ms-fullrow' : ''; ?>">
 						<dt><label for="gb-ms-<?php echo (int) $gbMsId; ?>-<?php echo $gbMsField; ?>"><?php echo $this->i18n('a2034_config_'.$gbMsField); ?></label></dt>
 						<dd>
 							<?php if ($gbMsField === 'gb_builder_preview_wrapper_class'): ?>
 							<input type="text" name="gb_domain[<?php echo (int) $gbMsId; ?>][<?php echo $gbMsField; ?>]" id="gb-ms-<?php echo (int) $gbMsId; ?>-<?php echo $gbMsField; ?>" data-field="<?php echo $gbMsField; ?>" class="form-control" placeholder="z. B. content" value="<?php echo rex_escape((string) ($gbMsOwn[$gbMsField] ?? '')); ?>" />
 							<?php else: ?>
-							<textarea name="gb_domain[<?php echo (int) $gbMsId; ?>][<?php echo $gbMsField; ?>]" id="gb-ms-<?php echo (int) $gbMsId; ?>-<?php echo $gbMsField; ?>" data-field="<?php echo $gbMsField; ?>" rows="<?php echo ($gbMsField === 'gb_builder_palette') ? 7 : 4; ?>" class="form-control"<?php echo ($gbMsField === 'gb_builder_palette') ? ' spellcheck="false" placeholder="'.rex_escape(Gridblock2Palette::EXAMPLE).'"' : ''; ?>><?php echo rex_escape((string) ($gbMsOwn[$gbMsField] ?? '')); ?></textarea>
+							<textarea name="gb_domain[<?php echo (int) $gbMsId; ?>][<?php echo $gbMsField; ?>]" id="gb-ms-<?php echo (int) $gbMsId; ?>-<?php echo $gbMsField; ?>" data-field="<?php echo $gbMsField; ?>" rows="<?php echo ($gbMsField === 'gb_builder_palette') ? 7 : (($gbMsField === 'gb_builder_buttons') ? 5 : 4); ?>" class="form-control"<?php echo ($gbMsField === 'gb_builder_palette') ? ' spellcheck="false" placeholder="'.rex_escape(Gridblock2Palette::EXAMPLE).'"' : (($gbMsField === 'gb_builder_buttons') ? ' spellcheck="false" placeholder="'.rex_escape(Gridblock2ButtonStyles::EXAMPLE).'"' : ''); ?>><?php echo rex_escape((string) ($gbMsOwn[$gbMsField] ?? '')); ?></textarea>
 							<?php endif; ?>
 							<span class="infoblock"><?php echo $this->i18n('a2034_config_'.$gbMsField.'_info'); ?></span>
 						</dd>

@@ -78,8 +78,14 @@ if ($accentText !== '') {
 	$vars .= '--gb-cards-on-accent:'.$accentText.';';
 }
 
+$btnStyle = $withBtn ? trim($val('btn_style')) : '';
+$buttonHtml = $withBtn ? GbCardsKit::button($btnStyle, trim($val('btn_text'))) : '';
 if ($withBtn) {
-	$classes[] = 'gb-el-cards-has-btn';
+	$classes[] = ($btnStyle === '') ? 'gb-el-cards-has-btn' : 'gb-el-cards-has-cta';
+}
+$btnSide = $withBtn && $btnStyle !== '' && $val('btn_pos') === 'neben';
+if ($btnSide) {
+	$classes[] = 'gb-el-cards-cta-side';
 }
 $overlayLabel = ($style === 'kachel');
 ?>
@@ -122,9 +128,11 @@ $overlayLabel = ($style === 'kachel');
 				<?php if ($titel !== '' || $text !== '' || $button || ($labelHtml !== '' && !($overlay && $bild !== ''))): ?>
 				<div class="gb-el-cards-body">
 					<?php echo ($overlay && $bild !== '') ? '' : $labelHtml; ?>
+					<?php if ($btnSide && $button): ?><div class="gb-el-cards-main"><?php endif; ?>
 					<?php if ($titel !== ''): ?><div class="gb-el-cards-title"><?php echo rex_escape($titel); ?></div><?php endif; ?>
 					<?php if ($text !== ''): ?><p class="gb-el-cards-text"><?php echo nl2br(rex_escape($text)); ?></p><?php endif; ?>
-					<?php if ($button): ?><span class="gb-el-cards-btn" aria-hidden="true"></span><?php endif; ?>
+					<?php if ($btnSide && $button): ?></div><?php endif; ?>
+					<?php if ($button): ?><?php echo $buttonHtml; ?><?php endif; ?>
 				</div>
 				<?php endif; ?>
 			</<?php echo $tag; ?>>

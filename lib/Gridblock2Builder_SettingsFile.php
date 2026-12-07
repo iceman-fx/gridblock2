@@ -68,6 +68,11 @@ class Gridblock2Builder_SettingsFile
 				continue;
 			}
 
+			if ($key === 'gb_builder_buttons' && $value !== '' && Gridblock2ButtonStyles::parse($value)['errors'] !== []) {
+				$result['notes'][] = 'Die Button-Stile ("gb_builder_buttons") enthalten Fehler und wurden ignoriert.';
+				continue;
+			}
+
 			if ($key === 'gb_builder_gap_native_fallback' && Gridblock2Builder_Tree::parseGapNative($value)['errors'] !== []) {
 				$result['notes'][] = 'Die Werte fuer den nativen Spalten-Abstand ("gb_builder_gap_native_fallback") enthalten Fehler und wurden ignoriert.';
 				continue;
@@ -111,7 +116,7 @@ class Gridblock2Builder_SettingsFile
 			return implode("\n", array_map('strval', $raw));
 		}
 
-		if ($key === 'gb_builder_palette' || $key === 'gb_builder_gap_native_fallback') {
+		if ($key === 'gb_builder_palette' || $key === 'gb_builder_buttons' || $key === 'gb_builder_gap_native_fallback') {
 			if (is_array($raw)) {
 				return (string) json_encode($raw, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 			}

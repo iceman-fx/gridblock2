@@ -15,16 +15,19 @@ $align = (string) ($v['align'] ?? 'links');
 if (!in_array($align, ['links', 'mitte', 'rechts'], true)) {
 	$align = 'links';
 }
-$radius = (string) ($v['radius'] ?? 'pille');
-if (!in_array($radius, ['pille', 'abgerundet', 'eckig'], true)) {
-	$radius = 'pille';
+$form = (string) ($v['form'] ?? '');
+if (!in_array($form, ['stil', 'pille', 'abgerundet', 'eckig'], true)) {
+	$form = in_array((string) ($v['radius'] ?? ''), ['abgerundet', 'eckig'], true) ? (string) $v['radius'] : 'stil';
 }
-//Schatten ist die Voreinstellung (neues Element, Altbestand); gespeicherte Werte der frueheren Auswahl ("an"/"aus") bleiben lesbar
-$shadow = !array_key_exists('buttons', $v) || !in_array((string) ($v['shadow'] ?? ''), ['', 'aus'], true);
+$shadowMode = (string) ($v['shadowmode'] ?? '');
+if (!in_array($shadowMode, ['stil', 'ein', 'aus'], true)) {
+	$shadowMode = (array_key_exists('buttons', $v) && in_array((string) ($v['shadow'] ?? ''), ['', 'aus'], true)) ? 'aus' : 'stil';
+}
 $full = !empty($v['full']);
 require_once __DIR__.'/helpers.php';
 $effect = GbCtaKit::effect((string) ($v['effect'] ?? ''));
 $palette = GbCtaKit::palette();
+$central = GbCtaKit::centralStyles();
 
 $sel =static fn (string $current, string $option): string => $current === $option ? ' selected' : '';
 
@@ -37,7 +40,7 @@ if (!array_key_exists('buttons', $v)) {
 		'titel' => (string) ($v['titel'] ?? ''),
 		'stil' => 'fill',
 		'icon' => (string) ($v['icon'] ?? ''),
-		'iconposition' => (string) ($v['iconposition'] ?? 'links'),
+		'iconposition' => (string) ($v['iconposition'] ?? ($v === [] ? '' : 'links')),
 		'link' => $legacyLink,
 		'newtab' => ($legacyLinkType === 'url') ? 'checked' : '',
 		'bgcolor' => (string) ($v['bgcolor'] ?? ''),
@@ -67,8 +70,11 @@ $rowCount =is_array($rows) ? count($rows) : count((array) json_decode((string) $
 ?>
 <style>
 .gbc-row [data-gbc-show]{display:none!important}
-.gbc-row:has(select[name="stil"] option[value="fill"]:checked) [data-gbc-show~="fill"]{display:block!important}
-.gbc-row:has(select[name="stil"] option[value="outline"]:checked) [data-gbc-show~="outline"]{display:block!important}
+.gbc-row:has(select[name="stil"] option[data-gbtype="fill"]:checked) [data-gbc-show~="fill"]{display:block!important}
+.gbc-row:has(select[name="stil"] option[data-gbtype="outline"]:checked) [data-gbc-show~="outline"]{display:block!important}
+.gbc-ownswitch{display:none}
+.gbc-row:has(select[name="stil"] option[data-gbown]:checked) .gbc-ownswitch{display:block}
+.gbc-row:has(select[name="stil"] option[data-gbown]:checked):not(:has(input[name="ownfarbe"]:checked)) .gbc-colors{display:none}
 .gbc-row [data-gbc-ind]{display:none}
 .gbc-row:has(select[name="farbe"] option[value="ind"]:checked) [data-gbc-ind]{display:block}
 .gbc-pair:has(select[name="farbe"]){margin-top:10px}
@@ -106,9 +112,7 @@ window.gb2CtaIconPicked = window.gb2CtaIconPicked || function (name, removed, fi
 				<div class="rex-form-group form-group">
 					<label>Stil</label>
 					<select name="stil" class="form-control">
-						<option value="fill">Gefüllt</option>
-						<option value="outline">Umrandet</option>
-						<option value="link">Textlink</option>
+						<!--GBC_STYLES-->
 					</select>
 				</div>
 			</div>
@@ -132,6 +136,7 @@ window.gb2CtaIconPicked = window.gb2CtaIconPicked || function (name, removed, fi
 				<div class="rex-form-group form-group">
 					<label>Position Icon</label>
 					<select name="iconposition" class="form-control">
+						<option value="">Standard</option>
 						<option value="links">Links</option>
 						<option value="rechts">Rechts</option>
 					</select>
@@ -172,7 +177,8 @@ window.gb2CtaIconPicked = window.gb2CtaIconPicked || function (name, removed, fi
 			.Gridblock2Palette::select('farbe', ['entries' => $palette]).'</div></div>'
 			.'<div data-gbc-ind>'.$ownColors.'<div data-gbc-show="fill outline">'.$hoverFields.'</div></div>';
 	}
-	$rowMarkup = str_replace('<!--GBC_COLORS-->', $colorMarkup, $rowMarkup);
+	$colorMarkup = '<div class="gbc-ownswitch checkbox"><label><input type="checkbox" name="ownfarbe" value="checked" {{ownfarbe|checked}}> Farben abweichend vom Stil</label></div><div class="gbc-colors">'.$colorMarkup.'</div>';
+	$rowMarkup = str_replace(['<!--GBC_COLORS-->', '<!--GBC_STYLES-->'], [$colorMarkup, GbCtaKit::styleOptions($rows)], $rowMarkup);
 	if ($usePalette) {
 		echo Gridblock2Palette::assets();
 	}
@@ -197,11 +203,20 @@ window.gb2CtaIconPicked = window.gb2CtaIconPicked || function (name, removed, fi
 			</select>
 		</div>
 		<div class="rex-form-group form-group">
-			<label for="<?php echo $uid; ?>_radius">Eckenrundung</label>
-			<select name="radius" id="<?php echo $uid; ?>_radius" class="form-control">
-				<option value="pille"<?php echo $sel($radius, 'pille'); ?>>Pille</option>
-				<option value="abgerundet"<?php echo $sel($radius, 'abgerundet'); ?>>Abgerundet</option>
-				<option value="eckig"<?php echo $sel($radius, 'eckig'); ?>>Eckig</option>
+			<label for="<?php echo $uid; ?>_form">Eckenrundung</label>
+			<select name="form" id="<?php echo $uid; ?>_form" class="form-control">
+				<option value="stil"<?php echo $sel($form, 'stil'); ?>>Wie Stil</option>
+				<option value="pille"<?php echo $sel($form, 'pille'); ?>>Pille</option>
+				<option value="abgerundet"<?php echo $sel($form, 'abgerundet'); ?>>Abgerundet</option>
+				<option value="eckig"<?php echo $sel($form, 'eckig'); ?>>Eckig</option>
+			</select>
+		</div>
+		<div class="rex-form-group form-group">
+			<label for="<?php echo $uid; ?>_shadowmode">Schatten</label>
+			<select name="shadowmode" id="<?php echo $uid; ?>_shadowmode" class="form-control">
+				<option value="stil"<?php echo $sel($shadowMode, 'stil'); ?>>Wie Stil</option>
+				<option value="ein"<?php echo $sel($shadowMode, 'ein'); ?>>An</option>
+				<option value="aus"<?php echo $sel($shadowMode, 'aus'); ?>>Aus</option>
 			</select>
 		</div>
 		<div class="rex-form-group form-group">
@@ -211,11 +226,11 @@ window.gb2CtaIconPicked = window.gb2CtaIconPicked || function (name, removed, fi
 				<option value="<?php echo $key; ?>"<?php echo $sel($effect, $key); ?>><?php echo rex_escape($label); ?></option>
 				<?php endforeach; ?>
 			</select>
+			<?php if ($central !== []): ?><p class="help-block small">Nicht bei zentralen Stilen.</p><?php endif; ?>
 		</div>
 	</div>
 
 	<div class="rex-form-group form-group gbc-checks">
-		<div class="checkbox"><label><input type="checkbox" name="shadow" value="checked"<?php echo $shadow ? ' checked' : ''; ?>> Schatten <small class="text-muted">(nur bei „Gefüllt“)</small></label></div>
 		<div class="checkbox"><label><input type="checkbox" name="full" value="checked"<?php echo $full ? ' checked' : ''; ?>> Volle Breite <small class="text-muted">(jeder Button über die gesamte Breite)</small></label></div>
 	</div>
 </div>

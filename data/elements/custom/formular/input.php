@@ -37,6 +37,7 @@ $groups = [
 	'label' => ['text', 'email', 'tel', 'url', 'textarea', 'number', 'date', 'time', 'select', 'radio', 'checkboxes', 'checkbox', 'file', 'step', 'info'],
 	'file' => ['file'],
 	'datemode' => ['date'],
+	'width' => ['text', 'email', 'tel', 'url', 'textarea', 'number', 'date', 'time', 'select', 'radio', 'checkboxes', 'checkbox', 'file', 'info'],
 ];
 $css = '.gbf-row [data-gbf-show]{display:none!important}';
 foreach ($groups as $group => $types) {
@@ -60,6 +61,8 @@ foreach ($groups as $group => $types) {
 .gbf-narrow{display:flex;flex-wrap:wrap;gap:0 15px}
 .gbf-narrow>.rex-form-group{flex:1 1 90px;min-width:0}
 .gbf-confirm{margin-top:30px}
+.gbf-tpl-line{display:flex;gap:10px}
+.gbf-tpl-line>select{flex:1 1 auto;min-width:0}
 .gbf-confirm-fields{display:none}
 .gbf-confirm:has(input[name="confirm"]:checked) .gbf-confirm-fields{display:block}
 .gbf-row:has(select[name="type"] option[value="info"]:checked) textarea[name="options"]::placeholder,.gbf-row:has(select[name="type"] option[value="checkbox"]:checked) textarea[name="options"]::placeholder{color:transparent}
@@ -97,6 +100,67 @@ foreach ($groups as $group => $types) {
 })();
 </script>
 
+<script>
+(function () {
+	if (window.gbFormTemplates) { return; }
+	window.gbFormTemplates = true;
+	var fire = function (input) {
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+	};
+	var set = function (input, value) {
+		if (input.type === 'checkbox') { input.checked = value !== ''; } else { input.value = value; }
+		fire(input);
+	};
+	document.addEventListener('click', function (event) {
+		var button = event.target.closest ? event.target.closest('.gbf-tpl-apply') : null;
+		if (!button) { return; }
+		var box = button.closest('.gbf-tpl');
+		var select = box.querySelector('.gbf-tpl-select');
+		var data = JSON.parse(box.getAttribute('data-gbf-templates'))[select.value];
+		var root = box.parentElement;
+		while (root && !root.querySelector('[name="subject"]')) { root = root.parentElement; }
+		var wrapper = root ? root.querySelector('.fmrep') : null;
+		var list = wrapper ? wrapper.querySelector(':scope > .fmrep-list') : null;
+		if (!data || !list || !window.confirm('Die Vorlage ersetzt alle Formularfelder, den Betreff und die Texte nach dem Absenden. Fortfahren?')) { return; }
+		var old = Array.prototype.slice.call(list.querySelectorAll(':scope > .fmrep-item'));
+		data.fields.forEach(function (row) {
+			var last = list.querySelector(':scope > .fmrep-item:last-child');
+			var add = last ? last.querySelector('.fmrep-item-add') : wrapper.querySelector('.fmrep-empty-add');
+			if (!add) { return; }
+			add.click();
+			var item = list.querySelector(':scope > .fmrep-item:last-child');
+			var suffix = '_' + item.getAttribute('data-uid');
+			item.querySelectorAll('[name]').forEach(function (input) {
+				var key = input.name.slice(-suffix.length) === suffix ? input.name.slice(0, -suffix.length) : input.name;
+				if (Object.prototype.hasOwnProperty.call(row, key)) { set(input, row[key]); }
+			});
+			item.classList.add('fmrep-item-collapsed');
+		});
+		old.forEach(function (item) { item.remove(); });
+		fire(list);
+		Object.keys(data.settings).forEach(function (key) {
+			var input = root.querySelector('[name="' + key + '"]');
+			if (input) { set(input, data.settings[key]); }
+		});
+		select.value = '';
+	});
+})();
+</script>
+
+<div class="rex-form-group form-group gbf-tpl" data-gbf-templates="<?php echo rex_escape((string) json_encode(GbFormKit::templates())); ?>">
+	<label for="<?php echo $uid; ?>_tpl">Vorlage</label>
+	<div class="gbf-tpl-line">
+		<select id="<?php echo $uid; ?>_tpl" class="form-control gbf-tpl-select">
+			<option value="">Bitte wählen</option>
+			<?php foreach (GbFormKit::templates() as $key => $template): ?>
+			<option value="<?php echo $key; ?>"><?php echo rex_escape($template['label']); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<button type="button" class="btn btn-default gbf-tpl-apply">Übernehmen</button>
+	</div>
+</div>
+
 <div class="rex-form-group form-group">
 	<label>Formularfelder</label>
 	<?php
@@ -112,6 +176,10 @@ foreach ($groups as $group => $types) {
 			</div>
 			<div class="rex-form-group form-group" data-gbf-show="req">
 				<div class="checkbox"><label><input type="checkbox" name="required" value="checked" {{required|checked}}> Pflichtfeld</label></div>
+			</div>
+			<div class="rex-form-group form-group" data-gbf-show="width">
+				<label>Breite</label>
+				<select name="fwidth" class="form-control"><option value="">Ganze Zeile</option><option value="half">Halbe Zeile</option></select>
 			</div>
 			<div class="rex-form-group form-group" data-gbf-show="label">
 				<label><span class="gbf-label-field">Bezeichnung</span><span class="gbf-label-step">Titel des Schritts</span><span class="gbf-label-info">Überschrift <small class="text-muted">(optional, wird fett angezeigt)</small></span></label>
@@ -230,6 +298,14 @@ foreach ($groups as $group => $types) {
 				<label for="<?php echo $uid; ?>_submit_label">Beschriftung des Buttons</label>
 				<input type="text" name="submit_label" id="<?php echo $uid; ?>_submit_label" value="<?php echo $val('submit_label', 'Absenden'); ?>" class="form-control">
 			</div>
+
+			<?php $styleOptions = GbFormKit::styleOptions((string) ($v['submit_style'] ?? '')); ?>
+			<?php if ($styleOptions !== ''): ?>
+			<div class="rex-form-group form-group">
+				<label for="<?php echo $uid; ?>_submit_style">Button-Stil</label>
+				<select name="submit_style" id="<?php echo $uid; ?>_submit_style" class="form-control"><?php echo $styleOptions; ?></select>
+			</div>
+			<?php endif; ?>
 
 			<div class="rex-form-group form-group">
 				<label for="<?php echo $uid; ?>_success_text">Text nach dem Absenden</label>

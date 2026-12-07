@@ -54,6 +54,47 @@ if (!class_exists('GbCardsKit')) {
 			'40' => 'Groß (40px)',
 		];
 
+		public static function buttonOptions(string $selected): string
+		{
+			$options = (class_exists('Gridblock2ButtonStyles') && method_exists('Gridblock2ButtonStyles', 'selectOptions'))
+				? Gridblock2ButtonStyles::selectOptions([['stil' => $selected]])
+				: '<option value="fill">Gefüllt</option><option value="outline">Umrandet</option><option value="link">Textlink</option>';
+			$options = '<option value="">Pfeil (wie bisher)</option>'.$options;
+
+			return $selected === '' ? $options : str_replace('value="'.rex_escape($selected).'"', 'value="'.rex_escape($selected).'" selected', $options);
+		}
+
+		public static function button(string $style, string $text): string
+		{
+			if ($style === '') {
+				return '<span class="gb-el-cards-btn" aria-hidden="true"></span>';
+			}
+
+			$central = (class_exists('Gridblock2ButtonStyles') && method_exists('Gridblock2ButtonStyles', 'rowButton'))
+				? Gridblock2ButtonStyles::rowButton(['stil' => $style], [], 'stil', 'stil', $text === '' ? 'gb-el-cards-cta gb-el-cards-cta-iconly' : 'gb-el-cards-cta')
+				: null;
+			$icon = '';
+			$right = true;
+			if ($central !== null) {
+				$class = $central['class'];
+				$right = $central['position'] === 'rechts';
+				if ($central['icon'] !== '') {
+					$icon = '<i class="'.rex_escape($central['icon']).'" aria-hidden="true"></i>';
+				}
+			} else {
+				$style = in_array($style, ['outline', 'link'], true) ? $style : 'fill';
+				$class = 'gb-el-cards-cta gb-el-cards-cta-own gb-el-cards-cta-'.$style.($text === '' ? ' gb-el-cards-cta-iconly' : '');
+			}
+
+			if ($text === '') {
+				return '<span class="'.rex_escape($class).'" aria-hidden="true">'.($icon !== '' ? $icon : '<span class="gb-el-cards-cta-chev"></span>').'</span>';
+			}
+
+			$label = rex_escape($text);
+
+			return '<span class="'.rex_escape($class).'">'.($icon === '' ? $label : ($right ? $label.' '.$icon : $icon.' '.$label)).'</span>';
+		}
+
 		public static function pick(string $value, array $allowed, string $default): string
 		{
 			return in_array($value, $allowed, true) ? $value : $default;

@@ -131,7 +131,7 @@ ul.gb-el-hero-bullets-icon > li::before, ul.gb-el-hero-bullets-text > li::before
 	width: 100%;
 	aspect-ratio: var(--gb-hero-ratio);
 	object-fit: cover;
-	object-position: var(--gb-hero-focus, center);
+	object-position: var(--gb-hero-focus-eff, center);
 	border-radius: var(--gb-hero-radius);
 }
 .gb-el-hero-placeholder { display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: #e3e7ec; color: #9aa5b1; }
@@ -140,7 +140,11 @@ ul.gb-el-hero-bullets-icon > li::before, ul.gb-el-hero-bullets-text > li::before
 .gb-el-hero-imgshadow .gb-el-hero-img,
 .gb-el-hero-imgshadow .gb-el-hero-video,
 .gb-el-hero-imgshadow .gb-el-hero-player { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); }
-.gb-el-hero-player media-player { width: 100%; height: 100%; border-radius: var(--gb-hero-radius); overflow: hidden; }
+.gb-el-hero-player > .video-container { width: 100%; height: 100%; margin: 0; }
+.gb-el-hero-player media-player { width: 100%; height: 100%; aspect-ratio: auto; border-radius: var(--gb-hero-radius); overflow: hidden; }
+.gb-el-hero-player media-provider { width: 100%; height: 100%; }
+.gb-el-hero-player media-provider video { width: 100%; height: 100%; object-fit: cover; object-position: var(--gb-hero-focus-eff, center); }
+.gb-el-hero-layout-geteilt .gb-el-hero-player media-player { --video-border-radius: 0; --video-border: 0; border: 0; border-radius: 0; }
 
 .gb-el-hero-play {
 	position: absolute;
@@ -409,13 +413,20 @@ ul.gb-el-hero-bullets-icon > li::before, ul.gb-el-hero-bullets-text > li::before
 	overflow: hidden;
 	--gb-hero-split-text: 6fr;
 	--gb-hero-split-media: 4fr;
-	--gb-hero-inset: clamp(24px, calc(9cqw - 48px), 96px);
+	--gb-hero-inset-standard: clamp(24px, calc(9cqw - 48px), 96px);
+	--gb-hero-inset-gross: clamp(32px, calc(16cqw - 96px), 160px);
+	--gb-hero-inset-sehr-gross: clamp(40px, calc(22.5cqw - 140px), 220px);
+	--gb-hero-inset: var(--gb-hero-ins, var(--gb-hero-inset-standard));
 	--gb-hero-slant: clamp(28px, 6cqw, 110px);
 	--gb-hero-stripe: clamp(8px, 1.2cqw, 16px);
 	--gb-hero-gapin: 32px;
 }
-.gb-el-hero-layout-geteilt.gb-el-hero-inset-gross { --gb-hero-inset: clamp(32px, calc(16cqw - 96px), 160px); }
-.gb-el-hero-layout-geteilt.gb-el-hero-inset-sehr-gross { --gb-hero-inset: clamp(40px, calc(22.5cqw - 140px), 220px); }
+@media (max-width: 1023px) {
+	.gb-el-hero.gb-el-hero-layout-geteilt { --gb-hero-inset: var(--gb-hero-ins-t, var(--gb-hero-ins, var(--gb-hero-inset-standard))); }
+}
+@media (max-width: 767px) {
+	.gb-el-hero.gb-el-hero-layout-geteilt { --gb-hero-inset: var(--gb-hero-ins-m, var(--gb-hero-ins-t, var(--gb-hero-ins, var(--gb-hero-inset-standard)))); }
+}
 .gb-el-hero-layout-geteilt.gb-el-hero-split-70-30 { --gb-hero-split-text: 7fr; --gb-hero-split-media: 3fr; }
 .gb-el-hero-layout-geteilt.gb-el-hero-split-50-50 { --gb-hero-split-text: 5fr; --gb-hero-split-media: 5fr; }
 .gb-el-hero-layout-geteilt.gb-el-hero-split-40-60 { --gb-hero-split-text: 4fr; --gb-hero-split-media: 6fr; }
@@ -438,7 +449,7 @@ ul.gb-el-hero-bullets-icon > li::before, ul.gb-el-hero-bullets-text > li::before
 .gb-el-hero-layout-geteilt.gb-el-hero-side-links .gb-el-hero-text { padding: 48px var(--gb-hero-inset) 48px var(--gb-hero-gapin); }
 .gb-el-hero-layout-geteilt.gb-el-hero-nomedia .gb-el-hero-text { padding: 48px var(--gb-hero-inset); }
 .gb-el-hero.gb-el-hero-layout-geteilt .gb-el-hero-text { box-sizing: content-box; }
-.gb-el-hero-layout-geteilt .gb-el-hero-media { position: relative; z-index: 1; align-self: stretch; min-height: 240px; aspect-ratio: var(--gb-hero-ratio); }
+.gb-el-hero-layout-geteilt .gb-el-hero-media { position: relative; z-index: 1; align-self: stretch; justify-self: stretch; min-width: 0; min-height: 240px; aspect-ratio: var(--gb-hero-ratio); }
 .gb-el-hero-layout-geteilt .gb-el-hero-img,
 .gb-el-hero-layout-geteilt .gb-el-hero-video,
 .gb-el-hero-layout-geteilt .gb-el-hero-player { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
@@ -565,4 +576,20 @@ ul.gb-el-hero-bullets-icon > li::before, ul.gb-el-hero-bullets-text > li::before
 @media (prefers-color-scheme: dark) {
 	.gb-el-hero-btn:not(.gb2-be-light .gb-el-hero-btn) { --gb-hero-btn-on: #10243a; }
 	.gb-el-hero-layout-vollflaechig .gb-el-hero-btn:not(.gb2-be-light .gb-el-hero-btn) { --gb-hero-btn-on: #1b2733; }
+}
+
+.gb-el-hero-noshadow .gb-el-hero-btn,
+.gb-el-hero-noshadow .gb-el-hero-btn:hover,
+.gb-el-hero-noshadow .gb-el-hero-btn:focus-visible,
+.gb-el-hero-noshadow .gb-el-hero-btn:active { box-shadow: none; }
+.gb-el-hero-noshadow .gb-el-hero-btn.gb-el-hero-btn-pal.gb-el-hero-btn-ring:hover,
+.gb-el-hero-noshadow .gb-el-hero-btn.gb-el-hero-btn-pal.gb-el-hero-btn-ring:focus-visible { box-shadow: inset 0 0 0 2px var(--gb-hero-btn-bg); }
+/* @gb-buttons */
+
+.gb-el-hero { --gb-hero-focus-eff: var(--gb-hero-focus, center); }
+@media (max-width: 1023px) {
+	.gb-el-hero { --gb-hero-focus-eff: var(--gb-hero-focus-t, var(--gb-hero-focus, center)); }
+}
+@media (max-width: 767px) {
+	.gb-el-hero { --gb-hero-focus-eff: var(--gb-hero-focus-m, var(--gb-hero-focus-t, var(--gb-hero-focus, center))); }
 }

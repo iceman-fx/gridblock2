@@ -15,6 +15,7 @@ class Gridblock2Builder_MultiSite
 		'gb_builder_module_css_overrides',
 		'gb_builder_preview_visibility_fixes',
 		'gb_builder_palette',
+		'gb_builder_buttons',
 	];
 
 	private static array $domainIdCache = [];
@@ -100,7 +101,7 @@ class Gridblock2Builder_MultiSite
 			return $base;
 		}
 
-		if ($key === Gridblock2Palette::FIELD) {
+		if ($key === Gridblock2Palette::FIELD || $key === Gridblock2ButtonStyles::FIELD) {
 			return Gridblock2Palette::merge($base, $own);
 		}
 

@@ -30,7 +30,7 @@ $insets = GbHeroKit::insets($val('inset'));
 $insetValue = 'desktop:'.$insets['d'].'|tablet:'.$insets['t'].'|mobile:'.$insets['m'];
 $gridWidth = GbHeroKit::pick($val('grid_width'), GbHeroKit::gridWidths(), '');
 $focuses = GbHeroKit::focuses($val('focus'));
-$focusValue = 'desktop:'.$focuses['d'].'|tablet:'.$focuses['t'].'|mobile:'.$focuses['m'];
+$focusValue = 'desktop:'.($focuses['d'] ?: 'mitte').'|tablet:'.$focuses['t'].'|mobile:'.$focuses['m'];
 $cardPos = GbHeroKit::pick($val('card_pos'), ['aussen', 'innen'], 'aussen');
 $cardV = GbHeroKit::pick($val('card_valign'), ['oben', 'mitte', 'unten'], 'mitte');
 $big = !empty($v['heading_big']);
@@ -417,12 +417,12 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 				<div class="rex-form-group form-group">
 					<label for="<?php echo $uid; ?>_focus">Ausrichtung des Bildes</label>
 					<select name="focus" id="<?php echo $uid; ?>_focus" class="form-control" data-multidevice-select data-devices="desktop,tablet,mobile" data-value="<?php echo rex_escape($focusValue); ?>">
-						<option value="">Standard</option>
+						<option value="">- wie größeres Gerät -</option>
 						<?php foreach (GbHeroKit::FOCUS as $key => $focusItem): ?>
 						<option value="<?php echo $key; ?>"><?php echo rex_escape($focusItem[0]); ?></option>
 						<?php endforeach; ?>
 					</select>
-					<p class="help-block small">Standard = Mitte. Tablet und Smartphone ohne Wert übernehmen den nächstgrößeren Wert.</p>
+					<p class="help-block small">Tablet und Smartphone ohne Auswahl übernehmen den nächstgrößeren Wert.</p>
 				</div>
 				<div class="rex-form-group form-group" data-gbh="nebeneinander karten geteilt">
 					<label for="<?php echo $uid; ?>_media_side">Position des Bildes</label>

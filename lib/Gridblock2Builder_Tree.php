@@ -270,6 +270,62 @@ class Gridblock2Builder_Tree
 		}
 	}
 
+	public static function parseScheduleDate(string $value): ?int
+	{	$date = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $value);
+		return ($date !== false && $date->format('Y-m-d H:i') === $value) ? $date->getTimestamp() : null;
+	}
+
+	public static function getNodeSchedule(array $node): array
+	{	$schedule = [];
+		foreach (['from', 'to'] as $key) {
+			$value = $node['schedule'][$key] ?? '';
+			if (is_string($value) && self::parseScheduleDate($value) !== null) {
+				$schedule[$key] = $value;
+			}
+		}
+		return $schedule;
+	}
+
+	public static function getNodeStatus(array $node, ?int $now = null): int
+	{	if (!(int) ($node['status'] ?? 1)) {
+			return 0;
+		}
+		$schedule = self::getNodeSchedule($node);
+		$now ??= time();
+		if (isset($schedule['from']) && $now < self::parseScheduleDate($schedule['from'])) {
+			return 0;
+		}
+		if (isset($schedule['to']) && $now >= self::parseScheduleDate($schedule['to']) + 60) {
+			return 0;
+		}
+		return 1;
+	}
+
+	private static function withSchedule(array $copy, array $source): array
+	{	$schedule = self::getNodeSchedule($source);
+		if ($schedule !== []) {
+			$copy['schedule'] = $schedule;
+		}
+		return $copy;
+	}
+
+	private static function validateNodeSchedule(array $node): void
+	{	if (!isset($node['schedule'])) {
+			return;
+		}
+		if (!is_array($node['schedule'])) {
+			throw new rex_exception('invalid schedule in tree');
+		}
+		foreach ($node['schedule'] as $key => $value) {
+			if (!in_array($key, ['from', 'to'], true) || !is_string($value) || self::parseScheduleDate($value) === null) {
+				throw new rex_exception('invalid schedule in tree');
+			}
+		}
+		if (isset($node['schedule']['from'], $node['schedule']['to']) && $node['schedule']['to'] < $node['schedule']['from']) {
+			throw new rex_exception('schedule ends before it starts');
+		}
+	}
+
 	public static function validateTreeSchema(array $nodes, array $previousUids = []): void
 	{	$seen = [];
 		$count = 0;
@@ -303,6 +359,7 @@ class Gridblock2Builder_Tree
 				}
 			}
 			$seen[$uid] = true;
+			self::validateNodeSchedule($node);
 
 			if ($type === 'module') {
 				if ((int) ($node['id'] ?? 0) <= 0) {
@@ -595,7 +652,7 @@ class Gridblock2Builder_Tree
 				}
 				$moduleValues[$newUid] = (array) ($fields[self::SLOT_MODULES][$oldUid] ?? []);
 				$settingsPost[$newUid] = (array) ($fields[self::SLOT_SETTINGS][$oldUid] ?? []);
-				return ['type' => 'module', 'uid' => $newUid, 'id' => (int) ($node['id'] ?? 0), 'status' => $status];
+				return self::withSchedule(['type' => 'module', 'uid' => $newUid, 'id' => (int) ($node['id'] ?? 0), 'status' => $status], $node);
 
 			case 'element':
 				$elementType = (string) ($node['elementType'] ?? '');
@@ -609,7 +666,7 @@ class Gridblock2Builder_Tree
 					throw new rex_functional_exception('element not available for this domain');
 				}
 				$settingsPost[$newUid] = (array) ($fields[self::SLOT_SETTINGS][$oldUid] ?? []);
-				return ['type' => 'element', 'uid' => $newUid, 'elementType' => $elementType, 'status' => $status, 'values' => (array) ($node['values'] ?? [])];
+				return self::withSchedule(['type' => 'element', 'uid' => $newUid, 'elementType' => $elementType, 'status' => $status, 'values' => (array) ($node['values'] ?? [])], $node);
 
 			case 'section':
 				if (!self::canUseSection($isDemoContext)) {
@@ -619,7 +676,7 @@ class Gridblock2Builder_Tree
 					throw new rex_functional_exception('element not available for this domain');
 				}
 				$settingsPost[$newUid] = (array) ($fields[self::SLOT_SETTINGS][$oldUid] ?? []);
-				return ['type' => 'section', 'uid' => $newUid, 'settings' => [], 'children' => self::remapCopiedChildren((array) ($node['children'] ?? []), $fields, $moduleValues, $settingsPost, $isDemoContext)];
+				return self::withSchedule(['type' => 'section', 'uid' => $newUid, 'status' => $status, 'settings' => [], 'children' => self::remapCopiedChildren((array) ($node['children'] ?? []), $fields, $moduleValues, $settingsPost, $isDemoContext)], $node);
 
 			case 'columns':
 				$settingsPost[$newUid] = (array) ($fields[self::SLOT_SETTINGS][$oldUid] ?? []);
@@ -627,7 +684,7 @@ class Gridblock2Builder_Tree
 				foreach ((array) ($node['slots'] ?? []) as $slot) {
 					$slots[] = ['settings' => [], 'children' => self::remapCopiedChildren((array) (is_array($slot) ? ($slot['children'] ?? []) : []), $fields, $moduleValues, $settingsPost, $isDemoContext)];
 				}
-				return ['type' => 'columns', 'uid' => $newUid, 'layout' => (array) ($node['layout'] ?? []), 'settings' => [], 'slots' => $slots];
+				return self::withSchedule(['type' => 'columns', 'uid' => $newUid, 'status' => $status, 'layout' => (array) ($node['layout'] ?? []), 'settings' => [], 'slots' => $slots], $node);
 		}
 
 		throw new rex_functional_exception('unknown node type in copy payload');
@@ -716,6 +773,7 @@ class Gridblock2Builder_Tree
 		$fragment->setVar('uid', $uID, true);
 		$fragment->setVar('label', $label, true);
 		$fragment->setVar('status', $status, false);
+		$fragment->setVar('schedule', self::getNodeSchedule($node), false);
 		$fragment->setVar('depth', $depth, false);
 		$fragment->setVar('moduleId', 0, false);
 		$fragment->setVar('elementType', $elementType, false);
@@ -1007,6 +1065,7 @@ class Gridblock2Builder_Tree
 		$fragment->setVar('uid', $uID, true);
 		$fragment->setVar('label', $label, true);
 		$fragment->setVar('status', $status, false);
+		$fragment->setVar('schedule', self::getNodeSchedule($node), false);
 		$fragment->setVar('depth', $depth, false);
 		$fragment->setVar('moduleId', $moduleID, false);
 		$fragment->setVar('layout', [], false);
@@ -1037,6 +1096,7 @@ class Gridblock2Builder_Tree
 		$fragment->setVar('uid', $uID, true);
 		$fragment->setVar('label', rex_i18n::msg('a2034_builder_section'), true);
 		$fragment->setVar('status', (int) ($node['status'] ?? 1), false);
+		$fragment->setVar('schedule', self::getNodeSchedule($node), false);
 		$fragment->setVar('depth', $depth, false);
 		$fragment->setVar('moduleId', 0, false);
 		$fragment->setVar('layout', [], false);
@@ -1072,6 +1132,7 @@ class Gridblock2Builder_Tree
 		$fragment->setVar('uid', $uID, true);
 		$fragment->setVar('label', rex_i18n::msg('a2034_builder_columns'), true);
 		$fragment->setVar('status', (int) ($node['status'] ?? 1), false);
+		$fragment->setVar('schedule', self::getNodeSchedule($node), false);
 		$fragment->setVar('depth', $depth, false);
 		$fragment->setVar('moduleId', 0, false);
 		$fragment->setVar('layout', $layout, false);
@@ -1868,7 +1929,7 @@ class Gridblock2Builder_Tree
 	{
 		switch ($node['type'] ?? 'module') {
 			case 'section':
-				if (!(int) ($node['status'] ?? 1) && ($publicView || !rex::isBackend())) {
+				if (!self::getNodeStatus($node) && ($publicView || !rex::isBackend())) {
 					return '';
 				}
 				$children = (array) ($node['children'] ?? []);
@@ -1877,14 +1938,14 @@ class Gridblock2Builder_Tree
 				return self::renderSection((array) ($node['settings'] ?? []), $inner, 'gb-el-section', (array) ($node['blockSettings'] ?? []));
 
 			case 'columns':
-				if (!(int) ($node['status'] ?? 1) && ($publicView || !rex::isBackend())) {
+				if (!self::getNodeStatus($node) && ($publicView || !rex::isBackend())) {
 					return '';
 				}
 				return self::renderColumnsOutput($node, $moduleValues, $rexVars, $publicView);
 
 			case 'element':
 				$elementType = (string) ($node['elementType'] ?? '');
-				$status = (int) ($node['status'] ?? 1);
+				$status = self::getNodeStatus($node);
 				$hideOffline = $publicView || !rex::isBackend();
 				$html = self::renderCustomElementOutput($node, $publicView);
 
@@ -1903,7 +1964,7 @@ class Gridblock2Builder_Tree
 
 	public static function renderCustomElementOutput(array $node, bool $publicView = false): string
 	{	$elementType = (string) ($node['elementType'] ?? '');
-		$status = (int) ($node['status'] ?? 1);
+		$status = self::getNodeStatus($node);
 		$hideOffline = $publicView || !rex::isBackend();
 		if ($elementType === '' || (!$status && $hideOffline)) {
 			return '';
@@ -1923,7 +1984,7 @@ class Gridblock2Builder_Tree
 	private static function renderModuleOutput(array $node, array $moduleValues, array $rexVars, bool $publicView = false): string
 	{	$uID = (string) ($node['uid'] ?? '');
 		$moduleID = (int) ($node['id'] ?? 0);
-		$status = (int) ($node['status'] ?? 1);
+		$status = self::getNodeStatus($node);
 		$hideOffline = $publicView || !rex::isBackend();
 		if ($uID === '' || $moduleID <= 0 || (!$status && $hideOffline)) {
 			return '';

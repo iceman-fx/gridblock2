@@ -95,6 +95,7 @@ if ($func == "save" && isset($_POST['submit']) && $gbPaletteErrors === [] && $gb
 		'gb_builder_nested_addbutton'			=> rex_post('gb_builder_nested_addbutton'),
 		'gb_builder_between_addbutton'			=> rex_post('gb_builder_between_addbutton'),
 		'gb_builder_offlinetoggle'				=> rex_post('gb_builder_offlinetoggle'),
+		'gb_builder_schedule'					=> rex_post('gb_builder_schedule'),
 		'gb_builder_copypaste'					=> rex_post('gb_builder_copypaste'),
 		'gb_favorites_mode'					=> in_array(rex_post('gb_favorites_mode', 'string', 'project'), Gridblock2Presets::MODES, true) ? rex_post('gb_favorites_mode', 'string', 'project') : 'project',
 		'gb_favorites_cross_domain'				=> rex_post('gb_favorites_cross_domain', 'string', '') === 'checked' ? 'checked' : '',
@@ -486,6 +487,12 @@ if (isset($config) && is_array($config) && !array_key_exists('gb_builder_preview
 							<div class="checkbox toggle">
 								<label for="gb_builder_offlinetoggle">
 									<input type="checkbox" name="gb_builder_offlinetoggle" id="gb_builder_offlinetoggle" value="checked" <?php echo @$config['gb_builder_offlinetoggle']; ?> /> <?php echo $this->i18n('a2034_config_gb_builder_offlinetoggle_info'); ?>
+								</label>
+							</div>
+
+							<div class="checkbox toggle">
+								<label for="gb_builder_schedule">
+									<input type="checkbox" name="gb_builder_schedule" id="gb_builder_schedule" value="checked" <?php echo @$config['gb_builder_schedule'] ?? 'checked'; ?> /> <?php echo $this->i18n('a2034_config_gb_builder_schedule_info'); ?>
 								</label>
 							</div>
 

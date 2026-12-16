@@ -3,6 +3,12 @@ Gridblock²
 
 Changelog
 ---------
+<b>Version 1.0.9</b>
+- Zeitsteuerung: Module, Elemente, Abschnitte und Spalten lassen sich im Builder mit "Sichtbar von" und "Sichtbar bis" versehen (Menü am Block). Ein Uhr-Symbol zeigt den Zustand (läuft, geplant, abgelaufen). Ein Cronjob ist nicht nötig; in den Einstellungen abschaltbar.
+- Slice-Übersicht: Die Abdunklung eines Offline-Elements liegt nicht mehr über dem Button "Im Vollbild editieren".
+- Builder: Vektorkarten werden nach dem Verschieben per Drag&Drop wieder aufgebaut.
+- Hero: Bei der Bildausrichtung ist "Mitte" vorausgewählt.
+
 <b>Version 1.0.8</b>
 - Zentrale Button-Stile: Neue Einstellung "Button-Stile" (JSON) und Extension Point <code>GRIDBLOCK2_BUTTONS</code>. Hero, CTA, Karten und Formular können diese Stile verwenden; Eckenrundung und Schatten der Buttons lassen sich "Wie Stil" übernehmen oder abweichend setzen.
 - Hero: Horizontaler Abstand des Textes ("Geteilt") und Ausrichtung des Bildes je Gerät; Abstand in den Stufen Sehr klein bis Sehr groß. Früher gespeicherte Werte wirken weiter.

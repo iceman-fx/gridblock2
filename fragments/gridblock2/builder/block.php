@@ -43,18 +43,21 @@ $containerClass = ($isContainer) ? ' gb-builder-block-container' : '';
 $draghandleEnabled = (rex_gridblock2::getConfig('gb_builder_draghandle') === 'checked');
 $offlineToggleEnabled = (rex_gridblock2::getConfig('gb_builder_offlinetoggle') === 'checked');
 $copyPasteEnabled = (rex_gridblock2::getConfig('gb_builder_copypaste') === 'checked');
+$scheduleEnabled = (rex_gridblock2::getConfig('gb_builder_schedule') !== '');
+$schedule = (array) ($this->schedule ?? []);
 $hideLabel = (rex_gridblock2::getConfig('gb_builder_hidelabel') === 'checked');
 $compactToolbox = (rex_gridblock2::getConfig('gb_builder_compacttoolbox') === 'checked');
 $toolbarInnerClass = ($compactToolbox) ? ' gb-builder-toolbox-compact' : '';
 if ($noEdit) {
 	$copyPasteEnabled = false;
 	$offlineToggleEnabled = false;
+	$scheduleEnabled = false;
 }
 $handleClass = ($draghandleEnabled) ? ' gb-builder-block-hashandle' : ' gb-builder-block-nohandle';
 
 $labelTruncated = (mb_strlen($label) > 30) ? mb_substr($label, 0, 30).'…' : $label;
 ?>
-<div class="gb-builder-block<?php echo $handleClass.$offlineClass.$containerClass; ?>" tabindex="-1" data-type="<?php echo rex_escape($type); ?>" data-uid="<?php echo rex_escape($uid); ?>" data-depth="<?php echo (int) $depth; ?>" data-status="<?php echo (int) $status; ?>"<?php if ($type === 'module'): ?> data-module-id="<?php echo (int) ($moduleId ?? 0); ?>"<?php endif; ?><?php if ($type === 'element'): ?> data-element-type="<?php echo rex_escape($elementType); ?>"<?php endif; ?><?php if ($unavailableText !== ''): ?> data-unavailable="1" data-unavailable-text="<?php echo rex_escape($unavailableText); ?>"<?php endif; ?><?php if ($type === 'columns'): ?> data-layout='<?php echo htmlspecialchars(json_encode($layout ?? []), ENT_QUOTES); ?>'<?php endif; ?>>
+<div class="gb-builder-block<?php echo $handleClass.$offlineClass.$containerClass; ?>" tabindex="-1" data-type="<?php echo rex_escape($type); ?>" data-uid="<?php echo rex_escape($uid); ?>" data-depth="<?php echo (int) $depth; ?>" data-status="<?php echo (int) $status; ?>"<?php if (isset($schedule['from'])): ?> data-from="<?php echo rex_escape($schedule['from']); ?>"<?php endif; ?><?php if (isset($schedule['to'])): ?> data-to="<?php echo rex_escape($schedule['to']); ?>"<?php endif; ?><?php if ($type === 'module'): ?> data-module-id="<?php echo (int) ($moduleId ?? 0); ?>"<?php endif; ?><?php if ($type === 'element'): ?> data-element-type="<?php echo rex_escape($elementType); ?>"<?php endif; ?><?php if ($unavailableText !== ''): ?> data-unavailable="1" data-unavailable-text="<?php echo rex_escape($unavailableText); ?>"<?php endif; ?><?php if ($type === 'columns'): ?> data-layout='<?php echo htmlspecialchars(json_encode($layout ?? []), ENT_QUOTES); ?>'<?php endif; ?>>
 	<?php if ($draghandleEnabled): ?>
 	<div class="gb-builder-block-draghandle" aria-hidden="true" title="<?php echo rex_i18n::msg('a2034_mod_move_modul_drag'); ?>"><span class="gb-builder-block-draghandle-dots"></span></div>
 	<?php endif; ?>
@@ -102,6 +105,9 @@ $labelTruncated = (mb_strlen($label) > 30) ? mb_substr($label, 0, 30).'…' : $l
 			<?php if ($offlineToggleEnabled): ?>
 			<span role="button" tabindex="0" class="gb-builder-block-toggleoffline<?php echo (!$status) ? ' is-offline' : ''; ?>" title="<?php echo rex_i18n::msg('a2034_mod_status_modul'); ?>"><i class="rex-icon <?php echo (!$status) ? 'fa-eye-slash' : 'fa-eye'; ?>" aria-hidden="true"></i></span>
 			<?php endif; ?>
+			<?php if ($scheduleEnabled): ?>
+			<span role="button" tabindex="0" class="gb-builder-block-schedule" title="<?php echo rex_i18n::msg('a2034_builder_schedule'); ?>"><i class="rex-icon fa-clock" aria-hidden="true"></i></span>
+			<?php endif; ?>
 			<?php endif; ?>
 			<?php if (!$locked): ?>
 			<span role="button" tabindex="0" class="gb-builder-block-remove" title="<?php echo rex_i18n::msg('a2034_mod_delete_modul'); ?>" data-confirm="<?php echo rex_i18n::msg('a2034_mod_confirm_delete'); ?>"><i class="rex-icon fa-trash-can" aria-hidden="true"></i></span>
@@ -133,6 +139,9 @@ $labelTruncated = (mb_strlen($label) > 30) ? mb_substr($label, 0, 30).'…' : $l
 					<li><span role="button" tabindex="0" class="gb-builder-block-movedown"><i class="rex-icon fa-arrow-down" aria-hidden="true"></i> <?php echo rex_i18n::msg('a2034_mod_move_modul_down'); ?></span></li>
 					<?php if ($offlineToggleEnabled): ?>
 					<li><span role="button" tabindex="0" class="gb-builder-block-toggleoffline<?php echo (!$status) ? ' is-offline' : ''; ?>"><i class="rex-icon <?php echo (!$status) ? 'fa-eye-slash' : 'fa-eye'; ?>" aria-hidden="true"></i> <span class="gb-builder-block-toggleoffline-label"><?php echo rex_i18n::msg($status ? 'a2034_builder_setoffline' : 'a2034_builder_setonline'); ?></span></span></li>
+					<?php endif; ?>
+					<?php if ($scheduleEnabled): ?>
+					<li><span role="button" tabindex="0" class="gb-builder-block-schedule"><i class="rex-icon fa-clock" aria-hidden="true"></i> <?php echo rex_i18n::msg('a2034_builder_schedule'); ?></span></li>
 					<?php endif; ?>
 					<?php if (!$locked): ?>
 					<li><span role="button" tabindex="0" class="gb-builder-block-remove" data-confirm="<?php echo rex_i18n::msg('a2034_mod_confirm_delete'); ?>"><i class="rex-icon fa-trash-can" aria-hidden="true"></i> <?php echo rex_i18n::msg('a2034_mod_delete_modul'); ?></span></li>

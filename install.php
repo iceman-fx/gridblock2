@@ -52,6 +52,7 @@ $configDefaults = [
 		'gb_builder_nested_addbutton'			=> '',
 		'gb_builder_between_addbutton'			=> '',
 		'gb_builder_offlinetoggle'				=> 'checked',
+		'gb_builder_schedule'					=> 'checked',
 		'gb_builder_copypaste'					=> 'checked',
 		'gb_favorites_mode'						=> 'project',
 		'gb_favorites_cross_domain'				=> '',

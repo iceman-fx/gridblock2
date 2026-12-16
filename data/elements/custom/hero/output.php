@@ -63,7 +63,8 @@ foreach (preg_split('/\R/', (string) ($values['bullets'] ?? '')) ?: [] as $line)
 
 $img = '';
 if ($bild !== '') {
-	$img = '<img class="gb-el-hero-img" src="'.rex_escape(GbHeroKit::mediaUrl($bild)).'" alt="'.rex_escape(GbHeroKit::mediaAlt($bild)).'" decoding="async">';
+	$loadAttr = (($_gb->isPageStart ?? null) === false) ? ' loading="lazy"' : '';
+	$img = '<img class="gb-el-hero-img"'.$loadAttr.' src="'.rex_escape(GbHeroKit::mediaUrl($bild)).'" alt="'.rex_escape(GbHeroKit::mediaAlt($bild)).'" decoding="async">';
 }
 if ($bild === '' && $video === '' && $isBe) {
 	$img = '<div class="gb-el-hero-img gb-el-hero-placeholder" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="8" y="12" width="48" height="40" rx="5"/><circle cx="23" cy="26" r="5"/><path d="M8 45l15-13 11 10 8-7 14 12"/></svg></div>';

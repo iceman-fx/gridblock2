@@ -1911,8 +1911,35 @@ class Gridblock2Builder_Tree
 
 	/* ── Frontend-Ausgabe (rekursiv) ─────────────────────────────────────── */
 
+	private static ?int $renderSlice = null;
+	private static ?int $contentSlice = null;
+
+	private static function markPageContent(string $html): void
+	{	if (self::$renderSlice === null || self::$contentSlice !== null) {
+			return;
+		}
+
+		$html = (string) preg_replace('~<(script|style|template)\b.*?</\1>|<!--.*?-->~is', '', $html);
+		if (preg_match('~<(img|picture|video|iframe|svg|canvas|form|table|hr)\b~i', $html) || trim(str_replace('&nbsp;', ' ', strip_tags($html))) !== '') {
+			self::$contentSlice = self::$renderSlice;
+		}
+	}
+
 	public static function renderOutput(array $structure, array $moduleValues, array $rexVars, bool $publicView = false, bool $hasGridblockAncestor = false): string
-	{	Gridblock2Builder_Preview::setIframeContext($publicView);
+	{	if (self::$renderSlice === null && rex::isFrontend()) {
+			self::$renderSlice = (int) ($rexVars['sliceID'] ?? 0);
+			if (self::$contentSlice === self::$renderSlice) {
+				self::$contentSlice = null;
+			}
+
+			try {
+				return self::renderOutput($structure, $moduleValues, $rexVars, $publicView, $hasGridblockAncestor);
+			} finally {
+				self::$renderSlice = null;
+			}
+		}
+
+		Gridblock2Builder_Preview::setIframeContext($publicView);
 		$op = '';
 		foreach ($structure as $node) {
 			$op .= self::renderNodeOutput($node, $moduleValues, $rexVars, $publicView);
@@ -1978,7 +2005,10 @@ class Gridblock2Builder_Tree
 		$values = (array) ($node['values'] ?? []);
 		$cs = new stdClass();
 		self::attachBlockSettings($cs, (array) ($node['blockSettings'] ?? []), ['kind' => 'custom', 'ids' => [$elementType]]);
-		return self::renderElementFile('custom/'.$elementType, 'output.php', ['values' => $values, 'addon' => rex_addon::get('gridblock2'), 'cs' => $cs]);
+		$html = self::renderElementFile('custom/'.$elementType, 'output.php', ['values' => $values, 'addon' => rex_addon::get('gridblock2'), 'cs' => $cs, 'isPageStart' => (self::$renderSlice === null) ? null : (self::$contentSlice === null)]);
+		self::markPageContent($html);
+
+		return $html;
 	}
 
 	private static function renderModuleOutput(array $node, array $moduleValues, array $rexVars, bool $publicView = false): string
@@ -2004,6 +2034,8 @@ class Gridblock2Builder_Tree
 
 			return self::wrapBackendListPanel($modOP, $moduleName, $status);
 		}
+
+		self::markPageContent($modOP);
 
 		return $modOP;
 	}

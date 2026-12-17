@@ -25,7 +25,9 @@ $blockPos = GbHeroKit::pick($val('blockpos'), array_keys(GbHeroKit::BLOCK_POSITI
 $ratio = GbHeroKit::pick($val('ratio'), array_keys(GbHeroKit::RATIOS), '16-9');
 $side = GbHeroKit::pick($val('media_side'), ['links', 'rechts'], 'rechts');
 $stack = GbHeroKit::pick($val('media_stack'), ['ueber', 'unter'], 'unter');
-[$overlay, $overlayStrength] = GbHeroKit::overlayState($val('overlay'), $val('overlay_strength'));
+$overlayDevices = GbHeroKit::overlayDevices($val('overlay'), $val('overlay_strength'));
+$overlayValue = 'desktop:'.$overlayDevices['state']['d'][0].'|tablet:'.$overlayDevices['own']['type']['t'].'|mobile:'.$overlayDevices['own']['type']['m'];
+$overlayStrengthValue = 'desktop:'.$overlayDevices['state']['d'][1].'|tablet:'.$overlayDevices['own']['strength']['t'].'|mobile:'.$overlayDevices['own']['strength']['m'];
 $insets = GbHeroKit::insets($val('inset'));
 $insetValue = 'desktop:'.$insets['d'].'|tablet:'.$insets['t'].'|mobile:'.$insets['m'];
 $gridWidth = GbHeroKit::pick($val('grid_width'), GbHeroKit::gridWidths(), '');
@@ -78,7 +80,6 @@ foreach (array_keys(GbHeroKit::LAYOUTS) as $key) {
 	$css .= '.gbh-root:has(select[name="layout"] option[value="'.$key.'"]:checked) [data-gbh~="'.$key.'"]{display:block!important}';
 }
 $css .= '.gbh-root:has(select[name="bullet_style"] option[value="text"]:checked) [data-gbh-bs]{display:none!important}';
-$css .= '.gbh-root:has(select[name="overlay"] option[value="keine"]:checked) [data-gbh-ovs]{display:none!important}';
 ?>
 <style>
 <?php echo $css; ?>
@@ -441,17 +442,19 @@ window.gb2HeroIconPicked = window.gb2HeroIconPicked || function (name, removed, 
 				<div class="gbh-pair">
 					<div class="rex-form-group form-group" data-gbh="vollflaechig">
 						<label for="<?php echo $uid; ?>_overlay">Abdunklung</label>
-						<select name="overlay" id="<?php echo $uid; ?>_overlay" class="form-control">
+						<select name="overlay" id="<?php echo $uid; ?>_overlay" class="form-control" data-multidevice-select data-devices="desktop,tablet,mobile" data-value="<?php echo rex_escape($overlayValue); ?>">
+							<option value="">- wie größeres Gerät -</option>
 							<?php foreach (GbHeroKit::OVERLAYS as $key => $label): ?>
-							<option value="<?php echo $key; ?>"<?php echo $sel($overlay, $key); ?>><?php echo rex_escape($label); ?></option>
+							<option value="<?php echo $key; ?>"><?php echo rex_escape($label); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</div>
 					<div class="rex-form-group form-group" data-gbh="vollflaechig" data-gbh-ovs>
 						<label for="<?php echo $uid; ?>_overlay_strength">Stärke</label>
-						<select name="overlay_strength" id="<?php echo $uid; ?>_overlay_strength" class="form-control">
+						<select name="overlay_strength" id="<?php echo $uid; ?>_overlay_strength" class="form-control" data-multidevice-select data-devices="desktop,tablet,mobile" data-value="<?php echo rex_escape($overlayStrengthValue); ?>">
+							<option value="">- wie größeres Gerät -</option>
 							<?php foreach (GbHeroKit::OVERLAY_STRENGTHS as $key => $label): ?>
-							<option value="<?php echo $key; ?>"<?php echo $sel($overlayStrength, $key); ?>><?php echo rex_escape($label); ?></option>
+							<option value="<?php echo $key; ?>"><?php echo rex_escape($label); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</div>

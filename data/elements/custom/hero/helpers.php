@@ -85,6 +85,39 @@ if (!class_exists('GbHeroKit')) {
 			return [$type, isset(self::OVERLAY_STRENGTHS[$strength]) ? $strength : $default];
 		}
 
+		public static function overlayDevices(string $overlay, string $strength): array
+		{
+			$parse = static function (string $raw): array {
+				$raw = trim($raw);
+				if ($raw !== '' && !str_contains($raw, ':')) {
+					$raw = 'desktop:'.$raw;
+				}
+				$result = ['d' => '', 't' => '', 'm' => ''];
+				foreach (explode('|', $raw) as $part) {
+					[$device, $value] = array_pad(explode(':', $part, 2), 2, '');
+					$key = ['desktop' => 'd', 'tablet' => 't', 'mobile' => 'm'][$device] ?? null;
+					if ($key !== null) {
+						$result[$key] = rawurldecode($value);
+					}
+				}
+
+				return $result;
+			};
+			$types = $parse($overlay);
+			$strengths = $parse($strength);
+			$state = ['d' => self::overlayState($types['d'], $strengths['d'])];
+			$own = ['type' => ['t' => '', 'm' => ''], 'strength' => ['t' => '', 'm' => '']];
+			$previous = $state['d'];
+			foreach (['t', 'm'] as $device) {
+				$own['type'][$device] = isset(self::OVERLAYS[$types[$device]]) ? $types[$device] : '';
+				$own['strength'][$device] = isset(self::OVERLAY_STRENGTHS[$strengths[$device]]) ? $strengths[$device] : '';
+				$previous = [$own['type'][$device] ?: $previous[0], $own['strength'][$device] ?: $previous[1]];
+				$state[$device] = $previous;
+			}
+
+			return ['state' => $state, 'own' => $own];
+		}
+
 		public static function gridWidths(): array
 		{
 			return array_map('strval', range(200, 2000, 100));

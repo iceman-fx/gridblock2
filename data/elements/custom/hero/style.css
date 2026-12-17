@@ -202,6 +202,16 @@ ul.gb-el-hero-bullets-icon > li::before, ul.gb-el-hero-bullets-text > li::before
 .gb-el-hero-pos-mitte .gb-el-hero-text { margin-left: auto; margin-right: auto; }
 .gb-el-hero-pos-rechts .gb-el-hero-text { margin-left: auto; margin-right: 0; }
 .gb-el-hero-overlay { position: absolute; inset: 0; }
+.gb-el-hero-ovl-d { display: contents; }
+.gb-el-hero-ovl-t, .gb-el-hero-ovl-m { display: none; }
+@media (max-width: 1023px) {
+	.gb-el-hero-ovl-d { display: none; }
+	.gb-el-hero-ovl-t { display: contents; }
+}
+@media (max-width: 767px) {
+	.gb-el-hero-ovl-t { display: none; }
+	.gb-el-hero-ovl-m { display: contents; }
+}
 .gb-el-hero-overlay-flaeche.gb-el-hero-overlay-s-leicht .gb-el-hero-overlay { background: rgba(0, 0, 0, 0.25); background: color-mix(in srgb, var(--gb-hero-overlay, #000) 25%, transparent); }
 .gb-el-hero-overlay-flaeche.gb-el-hero-overlay-s-mittel .gb-el-hero-overlay { background: rgba(0, 0, 0, 0.45); background: color-mix(in srgb, var(--gb-hero-overlay, #000) 45%, transparent); }
 .gb-el-hero-overlay-flaeche.gb-el-hero-overlay-s-stark .gb-el-hero-overlay { background: rgba(0, 0, 0, 0.65); background: color-mix(in srgb, var(--gb-hero-overlay, #000) 65%, transparent); }

@@ -20,7 +20,10 @@ $rowsOf = static function (string $key) use ($values): array {
 
 $layout = GbHeroKit::pick($val('layout'), array_keys(GbHeroKit::LAYOUTS), 'nebeneinander');
 $ratio = GbHeroKit::pick($val('ratio'), array_keys(GbHeroKit::RATIOS), '16-9');
-[$overlay, $overlayStrength] = GbHeroKit::overlayState($val('overlay'), $val('overlay_strength'));
+$overlayDevices = GbHeroKit::overlayDevices($val('overlay'), $val('overlay_strength'))['state'];
+[$overlay, $overlayStrength] = $overlayDevices['d'];
+$overlayPerDevice = $overlayDevices['t'] !== $overlayDevices['d'] || $overlayDevices['m'] !== $overlayDevices['d'];
+$overlayAny = array_diff(array_column($overlayDevices, 0), ['keine']) !== [];
 $gridWidth = ($layout === 'vollflaechig') ? GbHeroKit::pick($val('grid_width'), GbHeroKit::gridWidths(), '') : '';
 $side = GbHeroKit::pick($val('media_side'), ['links', 'rechts'], 'rechts');
 $stack = GbHeroKit::pick($val('media_stack'), ['ueber', 'unter'], 'unter');
@@ -137,7 +140,7 @@ if ($layout === 'zentriert') {
 	$rootClass .= ' gb-el-hero-stack-'.$stack;
 }
 if ($layout === 'vollflaechig') {
-	$rootClass .= ' gb-el-hero-overlay-'.$overlay.' gb-el-hero-overlay-s-'.$overlayStrength;
+	$rootClass .= $overlayPerDevice ? '' : ' gb-el-hero-overlay-'.$overlay.' gb-el-hero-overlay-s-'.$overlayStrength;
 }
 if ($gridWidth !== '') {
 	$rootClass .= ' gb-el-hero-grid';
@@ -182,7 +185,7 @@ if ($maxWidth !== '') {
 if ($gridWidth !== '') {
 	$rootStyle .= '--gb-hero-grid:'.(int) $gridWidth.'px;';
 }
-if ($layout === 'vollflaechig' && $overlay !== 'keine' && $color('overlay_color') !== '') {
+if ($layout === 'vollflaechig' && $overlayAny && $color('overlay_color') !== '') {
 	$rootStyle .= '--gb-hero-overlay:'.rex_escape($color('overlay_color')).';';
 }
 if ($color('accent') !== '') {
@@ -238,7 +241,17 @@ if ($bullets !== []) {
 ?>
 <?php echo $faLink; ?><div class="<?php echo $rootClass; ?>"<?php echo ($rootStyle !== '') ? ' style="'.$rootStyle.'"' : ''; ?>>
 	<?php if ($layout === 'vollflaechig'): ?>
-	<div class="gb-el-hero-media"><?php echo $mediaHtml; ?><?php echo ($overlay !== 'keine') ? '<span class="gb-el-hero-overlay" aria-hidden="true"></span>' : ''; ?></div>
+<?php
+$overlayHtml = '';
+if (!$overlayPerDevice) {
+	$overlayHtml = ($overlay !== 'keine') ? '<span class="gb-el-hero-overlay" aria-hidden="true"></span>' : '';
+} else {
+	foreach ($overlayDevices as $device => [$type, $strength]) {
+		$overlayHtml .= '<span class="gb-el-hero-ovl gb-el-hero-ovl-'.$device.' gb-el-hero-overlay-'.$type.' gb-el-hero-overlay-s-'.$strength.'">'.(($type !== 'keine') ? '<span class="gb-el-hero-overlay" aria-hidden="true"></span>' : '').'</span>';
+	}
+}
+?>
+	<div class="gb-el-hero-media"><?php echo $mediaHtml; ?><?php echo $overlayHtml; ?></div>
 	<?php endif; ?>
 	<div class="gb-el-hero-inner">
 		<div class="gb-el-hero-text"<?php echo $textBoxStyle; ?>>
